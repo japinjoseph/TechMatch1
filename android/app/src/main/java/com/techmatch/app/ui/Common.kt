@@ -3,7 +3,9 @@ package com.techmatch.app.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
+import android.os.Build
 import android.net.Uri
 import android.util.Base64
 import android.widget.MediaController
@@ -67,6 +69,7 @@ import com.techmatch.app.ServiceRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
 import java.net.URL
 
@@ -79,40 +82,87 @@ private fun compressJpeg(bitmap: Bitmap, quality: Int): ByteArray =
         stream.toByteArray()
     }
 
+private fun sampleSizeFor(width: Int, height: Int, maxDimension: Int): Int {
+    var sample = 1
+    while (maxOf(width, height) / sample > maxDimension) sample *= 2
+    return sample
+}
+
+@androidx.annotation.RequiresApi(28)
+private fun decodeWithImageDecoder(file: File, maxDimension: Int): Bitmap {
+    val source = ImageDecoder.createSource(file)
+    return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        val sample = sampleSizeFor(info.size.width, info.size.height, maxDimension)
+        if (sample > 1) decoder.setTargetSampleSize(sample)
+    }
+}
+
+private fun decodeWithBitmapFactory(file: File, maxDimension: Int): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.absolutePath, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxDimension)
+    }
+    return BitmapFactory.decodeFile(file.absolutePath, options)
+}
+
+private fun compressToLimit(bitmap: Bitmap, maxBytes: Int): ByteArray? {
+    var image = bitmap
+    var quality = 88
+    var bytes = compressJpeg(image, quality)
+    while (bytes.size > maxBytes && quality > 60) {
+        quality -= 8
+        bytes = compressJpeg(image, quality)
+    }
+    while (bytes.size > maxBytes && maxOf(image.width, image.height) > 480) {
+        image = Bitmap.createScaledBitmap(
+            image,
+            maxOf(1, image.width / 2),
+            maxOf(1, image.height / 2),
+            true,
+        )
+        bytes = compressJpeg(image, 70)
+    }
+    return if (bytes.size <= maxBytes) bytes else null
+}
+
 fun encodeImageBytes(
     context: Context,
     uri: Uri,
     maxBytes: Int = 12_000_000,
     maxDimension: Int = 3000,
 ): ByteArray? {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        ?: return null
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-    var sampleSize = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / sampleSize > maxDimension) sampleSize *= 2
-    val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-    var bitmap = context.contentResolver.openInputStream(uri)?.use {
-        BitmapFactory.decodeStream(it, null, options)
-    } ?: return null
-
-    var quality = 88
-    var bytes = compressJpeg(bitmap, quality)
-    while (bytes.size > maxBytes && quality > 55) {
-        quality -= 11
-        bytes = compressJpeg(bitmap, quality)
+    // Copy the picked content into an app-private cache file first. This makes the
+    // stream seekable and avoids "could not read" failures from picker/gallery URIs
+    // whose temporary read permission can expire before we encode the image.
+    val source = try {
+        File.createTempFile("techmatch-img-", ".src", context.cacheDir)
+    } catch (t: Throwable) {
+        return null
     }
-    if (bytes.size > maxBytes && maxOf(bitmap.width, bitmap.height) > 1200) {
-        bitmap = Bitmap.createScaledBitmap(
-            bitmap,
-            maxOf(1, bitmap.width / 2),
-            maxOf(1, bitmap.height / 2),
-            true,
-        )
-        bytes = compressJpeg(bitmap, 72)
+    try {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            source.outputStream().use { output -> input.copyTo(output) }
+        } ?: return null
+        if (source.length() <= 0L) return null
+
+        val bitmap = try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                decodeWithImageDecoder(source, maxDimension)
+            } else {
+                decodeWithBitmapFactory(source, maxDimension) ?: return null
+            }
+        } catch (t: Throwable) {
+            decodeWithBitmapFactory(source, maxDimension) ?: return null
+        }
+        return compressToLimit(bitmap, maxBytes)
+    } catch (t: Throwable) {
+        return null
+    } finally {
+        runCatching { source.delete() }
     }
-    return if (bytes.size <= maxBytes) bytes else null
 }
 
 fun encodeImage(

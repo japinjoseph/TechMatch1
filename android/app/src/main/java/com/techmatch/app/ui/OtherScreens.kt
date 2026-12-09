@@ -201,7 +201,10 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
 
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        encodeImage(context, uri, maxBytes = 8_000_000, maxDimension = 1600)?.let { data ->
+        val data = encodeImage(context, uri, maxBytes = 8_000_000, maxDimension = 1600)
+        if (data == null) {
+            viewModel.notify("Could not read that photo. Try a JPEG or PNG image.")
+        } else {
             pendingAvatarUri = uri
             pendingAvatarData = data
         }

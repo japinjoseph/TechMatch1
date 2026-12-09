@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.techmatch.app.ui.encodeImageBytes
 import com.techmatch.app.ui.readVideo
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -18,9 +17,15 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
+data class PickedImage(
+    val uri: Uri,
+    val bytes: ByteArray,
+    val mime: String = "image/jpeg",
+)
+
 data class RequestDraft(
     val fields: Map<String, Any?>,
-    val photos: List<Uri> = emptyList(),
+    val photos: List<PickedImage> = emptyList(),
     val video: Uri? = null,
 )
 
@@ -49,6 +54,7 @@ data class AppState(
     val loading: Boolean = false,
     val gateway: String = "",
     val message: String = "",
+    val devCode: String = "",
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -121,6 +127,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(message = "") }
     }
 
+    fun notify(message: String) {
+        say(message)
+    }
+
     private fun cacheProfile(user: User) {
         prefs.userId = user.id
         prefs.userName = user.name
@@ -167,7 +177,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val result = api.requestPasswordReset(mapOf("phone" to number))
                 val destination = result.phone.ifBlank { number }
-                say("Code sent to $destination${result.code?.let { " (demo SMS logged to console · dev code: $it)" } ?: ""}")
+                val dev = result.code.orEmpty()
+                if (dev.isNotBlank()) _state.update { it.copy(devCode = dev) }
+                say(if (dev.isNotBlank()) "Code: $dev (test mode - auto-filled)" else "Code sent to $destination")
             } catch (e: Exception) {
                 say(e.message ?: "Could not send code")
             }
@@ -206,7 +218,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (name.isNotBlank()) body["name"] = name
                 if (role.isNotBlank()) body["role"] = role
                 val result = api.requestOtp(body)
-                say("Code sent to $phone${result.code?.let { " (demo SMS logged to console · dev code: $it)" } ?: ""}")
+                val dev = result.code.orEmpty()
+                if (dev.isNotBlank()) _state.update { it.copy(devCode = dev) }
+                say(if (dev.isNotBlank()) "Code: $dev (test mode - auto-filled)" else "Code sent to $phone")
             } catch (e: Exception) {
                 say(e.message ?: "Could not send code")
             }
@@ -455,13 +469,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun mediaParts(draft: RequestDraft): List<MultipartBody.Part> {
         val parts = mutableListOf<MultipartBody.Part>()
-        draft.photos.forEachIndexed { index, uri ->
-            val bytes = encodeImageBytes(appContext, uri)
-                ?: throw IllegalArgumentException("A photo could not be read")
+        draft.photos.forEachIndexed { index, image ->
             parts += MultipartBody.Part.createFormData(
                 "photos",
                 "photo${index + 1}.jpg",
-                bytes.toRequestBody("image/jpeg".toMediaType()),
+                image.bytes.toRequestBody(image.mime.toMediaType()),
             )
         }
         draft.video?.let { uri ->

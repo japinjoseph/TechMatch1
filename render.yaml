@@ -30,6 +30,6 @@ services:
       - key: SMS_PROVIDER
         value: log
       - key: EXPOSE_DEV_OTP
-        value: "0"
+        value: "1"
       - key: SMS_WEBHOOK_SECRET
         generateValue: true

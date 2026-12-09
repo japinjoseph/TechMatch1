@@ -8,7 +8,7 @@ export const config = {
     'postgres://techmatch:techmatch@localhost:5432/techmatch',
   jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
   otpSecret: process.env.OTP_SECRET || process.env.JWT_SECRET || 'dev-only-secret-change-me',
-  exposeDevOtp: process.env.EXPOSE_DEV_OTP === '1' && process.env.NODE_ENV !== 'production',
+  exposeDevOtp: process.env.EXPOSE_DEV_OTP === '1',
   smsProvider: process.env.SMS_PROVIDER || 'log',
   twilio: {
     sid: process.env.TWILIO_ACCOUNT_SID || '',

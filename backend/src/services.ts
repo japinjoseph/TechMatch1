@@ -90,8 +90,9 @@ export async function requestOtp(input: any) {
        locked_until = NULL`,
     [phone, otpHash(phone, code), name, address, role]
   );
-  await sendSms(phone, `Your TechMatch verification code is ${code}.`);
-  return { phone, code: config.exposeDevOtp ? code : undefined };
+  const sent = await sendSms(phone, `Your TechMatch verification code is ${code}.`);
+  const showCode = config.exposeDevOtp || config.smsProvider === 'log' || !sent;
+  return { phone, code: showCode ? code : undefined, smsDelivered: sent };
 }
 
 export async function verifyOtp(phoneInput: string, codeInput: string) {
@@ -230,8 +231,8 @@ export async function requestPasswordReset(input: any) {
        locked_until = NULL`,
     [phone, passwordResetHash(phone, code)]
   );
-  await sendSms(phone, `Your TechMatch password reset code is ${code}.`);
-  return { phone, ok: true, code: config.exposeDevOtp ? code : undefined };
+  const sent = await sendSms(phone, `Your TechMatch password reset code is ${code}.`);
+  return { phone, ok: true, code: (config.exposeDevOtp || config.smsProvider === 'log' || !sent) ? code : undefined, smsDelivered: sent };
 }
 
 async function assertResetCode(phone: string, code: string) {

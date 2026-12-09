@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.techmatch.app.AppState
 import com.techmatch.app.Bid
 import com.techmatch.app.MainViewModel
+import com.techmatch.app.PickedImage
 import com.techmatch.app.RequestComment
 import com.techmatch.app.RequestDraft
 import com.techmatch.app.ServiceRequest
@@ -217,14 +218,20 @@ fun NewRequestDialog(
     var budgetMin by remember { mutableStateOf(request?.budget_min?.toString().orEmpty()) }
     var budgetMax by remember { mutableStateOf(request?.budget_max?.toString().orEmpty()) }
     var inspection by remember { mutableStateOf(request?.needs_inspection ?: false) }
-    var photos by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var photos by remember { mutableStateOf<List<PickedImage>>(emptyList()) }
     var videoUri by remember { mutableStateOf<Uri?>(null) }
     var mediaError by remember { mutableStateOf("") }
     val context = LocalContext.current
 
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { picked ->
-        photos = (photos + picked).distinct().take(5)
-        mediaError = ""
+        val added = mutableListOf<PickedImage>()
+        var failed = 0
+        for (uri in picked) {
+            val bytes = encodeImageBytes(context, uri, maxBytes = 8_000_000, maxDimension = 2000)
+            if (bytes == null) failed++ else added += PickedImage(uri, bytes)
+        }
+        photos = (photos + added).distinctBy { it.uri.toString() }.take(5)
+        mediaError = if (failed > 0) "Some photos could not be read. Try JPEG or PNG images." else ""
     }
     val pickVideo = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -260,10 +267,10 @@ fun NewRequestDialog(
                 if (photos.isNotEmpty()) {
                     Text("New photos (${photos.size}/5)", style = MaterialTheme.typography.labelSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        photos.forEachIndexed { index, uri ->
+                        photos.forEachIndexed { index, image ->
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(64.dp).clip(RoundedCornerShape(8.dp))) {
-                                    LocalPhotoImage(uri, Modifier.fillMaxSize())
+                                    LocalPhotoImage(image.uri, Modifier.fillMaxSize())
                                 }
                                 TextButton(onClick = { photos = photos.filterIndexed { i, _ -> i != index } }) {
                                     Text("Remove", style = MaterialTheme.typography.labelSmall)
