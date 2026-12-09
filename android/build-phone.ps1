@@ -11,6 +11,8 @@ $project = Split-Path -Parent $android
 $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.16.8-hotspot'
 $env:ANDROID_HOME = 'C:\Users\Japin\Android\Sdk'
 
+Set-Location -LiteralPath $android
+
 $base = $ApiBaseUrl.Trim().TrimEnd('/')
 if ([string]::IsNullOrWhiteSpace($base)) { throw 'ApiBaseUrl is required' }
 
