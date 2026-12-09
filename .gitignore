@@ -1,0 +1,26 @@
+# ---- Node / backend ----
+backend/node_modules/
+backend/dist/
+backend/*.log
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
+
+# ---- Android / Gradle ----
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/local.properties
+android/keystore.properties
+android/keystore/
+android/captures/
+*.apk
+*.aab
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+*.log

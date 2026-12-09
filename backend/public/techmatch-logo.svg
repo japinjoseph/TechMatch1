@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="tm-title">
+  <title id="tm-title">TechMatch</title>
+  <defs>
+    <linearGradient id="tm-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b73ff"/>
+      <stop offset="0.52" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#20c7b7"/>
+    </linearGradient>
+    <linearGradient id="tm-shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="tm-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1d2b64" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect x="28" y="28" width="456" height="456" rx="136" fill="url(#tm-bg)" filter="url(#tm-shadow)"/>
+  <rect x="28" y="28" width="456" height="456" rx="136" fill="url(#tm-shine)"/>
+  <rect x="28" y="28" width="456" height="456" rx="136" fill="none" stroke="#ffffff" stroke-opacity="0.42" stroke-width="8"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="20" stroke-dasharray="14 24" stroke-linecap="round"/>
+  <rect x="146" y="140" width="220" height="40" rx="20" fill="#ffffff"/>
+  <rect x="237" y="140" width="38" height="142" rx="19" fill="#ffffff"/>
+  <path d="M150 330 L196 236 L256 308 L316 236 L362 330" fill="none" stroke="#ffffff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M390 118 L397 138 L417 145 L397 152 L390 172 L383 152 L363 145 L383 138 Z" fill="#ffffff" opacity="0.92"/>
+</svg>

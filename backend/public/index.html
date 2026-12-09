@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechMatch</title>
+<link rel="icon" href="/techmatch-logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f8faff; --ink:#202c40; --muted:#6c7d95;
+  --line:#e2e8f2; --primary:#465fc7; --primary-dark:#35499f; --primary-soft:#e9edfb;
+  --accent:#2b9c8d; --good:#2f9e6b; --poor:#d06a64; --warn:#b98222;
+  --shadow:0 6px 22px rgba(36,55,96,.07); --bubble:#eef2fb; --bubble-me:#465fc7;
+}
+html[data-theme="dark"]{
+  --bg:#101722; --surface:#182231; --surface-2:#1d2a3a; --ink:#e6edf7; --muted:#95a7bf;
+  --line:#2a394d; --primary:#91a8ff; --primary-dark:#adbcff; --primary-soft:#273556;
+  --accent:#63cdbc; --good:#63d39c; --poor:#ef8b84; --warn:#e3b45c;
+  --shadow:0 8px 26px rgba(0,0,0,.28); --bubble:#24334a; --bubble-me:#3d55b4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;transition:background .25s,color .25s}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 15px;background:var(--primary);color:#fff;font-weight:600;transition:transform .12s,filter .15s,background .2s}
+button:hover{filter:brightness(1.07)}
+button:active{transform:translateY(1px)}
+button.secondary{background:transparent;color:var(--primary);border:1px solid var(--line)}
+button.ghost{background:transparent;color:var(--muted);padding:4px 8px}
+button.danger{background:transparent;color:var(--poor);border:1px solid var(--poor)}
+button.good{background:var(--good)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;margin:5px 0 11px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+textarea{min-height:74px;resize:vertical}
+textarea.auto-grow{resize:none;overflow:hidden;min-height:88px;transition:height .12s ease}
+header{background:linear-gradient(120deg,var(--primary),var(--primary-dark));color:#fff;padding:15px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 3px 16px rgba(40,60,110,.18)}
+header .brand{display:flex;align-items:center;gap:10px}
+header .brand-mark{width:38px;height:38px;border-radius:12px;box-shadow:0 6px 16px rgba(16,24,64,.28)}
+header h1{font-size:21px;margin:0;letter-spacing:.4px;font-weight:800}
+header .spacer{flex:1}
+header button{background:rgba(255,255,255,.15);padding:8px 13px;color:#fff}
+header button.on{background:#ffd479;color:#4a3400}
+.header-search{position:relative;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:11px;padding:3px 6px}
+.header-search .ico{margin-right:0}
+.header-search input{width:210px;min-width:120px;margin:0;padding:6px 7px;background:transparent;color:#fff;border:0;border-radius:8px;box-shadow:none}
+.header-search input:focus{border-color:transparent;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.header-search input::placeholder{color:rgba(255,255,255,.78)}
+.header-search button{background:transparent;padding:6px 8px;color:#fff;border-radius:8px}
+.header-search .history{position:absolute;top:calc(100% + 7px);right:0;width:min(330px,86vw);display:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:30}
+.header-search.open .history{display:block}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 6px 7px;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.history-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border-radius:9px;background:transparent;color:var(--ink);text-align:left;font-weight:500;font-size:13px}
+.history-item:hover{background:var(--surface-2)}
+.history-empty{padding:8px 9px;color:var(--muted);font-size:12.5px}
+nav{display:flex;gap:7px;padding:14px 24px 0;flex-wrap:wrap}
+nav button{background:var(--surface);color:var(--muted);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:38px;padding:0}
+nav button .ico{margin-right:0}
+nav button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+nav button.nav-avatar{background:var(--surface);border:1px solid var(--line);padding:0 5px;min-width:42px}
+nav button.nav-avatar.active{background:var(--primary);border-color:var(--primary)}
+nav button.nav-avatar .avatar{width:24px;height:24px;font-size:10px}
+main{max-width:1040px;margin:0 auto;padding:20px 24px 70px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s,border-color .2s}
+.card:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(36,55,96,.1)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.title{font-size:17px;font-weight:750;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:800;background:var(--primary-soft);color:var(--primary);text-transform:uppercase;letter-spacing:.5px}
+.badge.open,.badge.completed,.badge.accepted,.badge.good{background:rgba(47,158,107,.14);color:var(--good)}
+.badge.bidding,.badge.inspection,.badge.assigned,.badge.in_progress,.badge.scheduled,.badge.warn{background:rgba(185,130,34,.15);color:var(--warn)}
+.badge.rejected,.badge.cancelled,.badge.withdrawn,.badge.poor{background:rgba(208,106,100,.14);color:var(--poor)}
+.amount{font-weight:800;color:var(--accent);font-size:18px}
+.banner{padding:11px 15px;border-radius:11px;margin-bottom:13px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.warn-bg{background:rgba(185,130,34,.13);color:var(--warn)}
+.info-bg{background:var(--primary-soft);color:var(--primary)}
+.login{max-width:440px;margin:6vh auto;padding:30px;border-radius:22px;box-shadow:0 18px 50px rgba(36,55,96,.16)}
+.login h2{margin:0 0 4px;font-size:27px;letter-spacing:-.5px}
+.login-mark{width:66px;height:66px;border-radius:20px;display:block;box-shadow:0 10px 24px rgba(70,95,199,.32)}
+.login-title{margin-top:16px;font-size:26px;font-weight:800;letter-spacing:-.6px}
+.login-sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.login-tabs{display:flex;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:18px}
+.login-tabs button{flex:1;background:transparent;color:var(--muted);padding:9px 10px;font-size:13px}
+.login-tabs button.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(70,95,199,.22)}
+.login-field{margin-top:3px}
+.login-primary{width:100%;padding:12px;font-size:14.5px;border-radius:12px;margin-top:14px}
+.login-link{background:transparent;color:var(--primary);border:0;padding:6px 0;font-size:13px;font-weight:600}
+.login-hint{font-size:12px;color:var(--muted);margin-top:2px}
+.pw-field{position:relative;display:block}
+.pw-field input{padding-right:70px}
+.pw-toggle{position:absolute;right:8px;top:10px;width:auto;margin:0;padding:4px 9px;border:0;border-radius:8px;background:var(--surface);color:var(--primary);font-size:12px;font-weight:700;cursor:pointer}
+.pw-toggle:hover{background:var(--surface-2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:6px}
+.actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:34px}
+.smsbox{background:#102033;color:#9ff0c9;font-family:ui-monospace,Consolas,monospace;padding:14px;border-radius:11px;font-size:12.5px;white-space:pre-wrap}
+.chat-grid{display:grid;grid-template-columns:300px 1fr;gap:14px}
+.chat-list{padding:10px;max-height:74vh;overflow:auto}
+.chat-thread{padding:0;display:flex;flex-direction:column;height:74vh}
+.contact{padding:10px 11px;border-radius:12px;cursor:pointer;border:1px solid transparent;display:flex;gap:9px;align-items:flex-start}
+.contact:hover{background:var(--surface-2)}
+.contact.active{background:var(--primary-soft);border-color:var(--primary)}
+.contact .avatar{width:34px;height:34px}
+.contact-body{min-width:0;flex:1}
+.contact-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.contact .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thread-head{padding:14px 17px;border-bottom:1px solid var(--line)}
+.thread-body{flex:1;overflow:auto;padding:16px 18px;background:var(--surface-2)}
+.day-sep{text-align:center;margin:10px 0;color:var(--muted);font-size:11px;font-weight:700}
+.day-sep span{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:3px 10px}
+.msg-row{display:flex;align-items:flex-end;gap:8px;margin:6px 0}
+.msg-row.me{justify-content:flex-end}
+.msg-avatar{padding:0;border:0;background:none;cursor:pointer;line-height:0}
+.msg-avatar .avatar{width:26px;height:26px;font-size:11px}
+.avatar-edit{display:inline-flex;cursor:pointer;line-height:0}
+.avatar-spacer{width:26px;flex:none}
+.bubble{max-width:min(76%,620px);padding:10px 13px;border-radius:16px 16px 16px 5px;background:var(--bubble);font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px rgba(20,40,80,.06)}
+.bubble.me{margin-left:auto;border-radius:16px 16px 5px 16px;background:var(--bubble-me);color:#fff}
+.bubble .meta{font-size:10px;opacity:.65;margin-top:5px;text-align:right}
+.bubble.me .meta{color:rgba(255,255,255,.8);opacity:1}
+.thread-foot{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.thread-foot textarea{margin:0;flex:1;min-height:52px;max-height:180px;resize:none;line-height:1.4}
+.thread-foot button{align-self:flex-end;min-height:52px}
+.composer-hint{width:100%;font-size:11px;color:var(--muted);margin-top:-4px}
+.unread{background:var(--primary);color:#fff;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:800}
+.rate-note{background:var(--surface-2);border:1px dashed var(--line);border-radius:11px;padding:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.lg{width:72px;height:72px;font-size:26px}
+.avatar-view{display:inline-flex;padding:0;border:0;background:none;line-height:0;border-radius:50%;cursor:zoom-in}
+.photo-viewer{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,12,20,.86)}
+.photo-viewer img{max-width:min(92vw,860px);max-height:88vh;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55);background:var(--surface)}
+.viewer-close{position:absolute;top:16px;left:16px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;padding:0}
+.avatar-menu-wrap{position:relative;display:inline-flex;flex:none}
+.avatar-menu{position:absolute;top:-6px;right:-6px;z-index:6}
+.avatar-menu summary,.viewer-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:18px;font-weight:800;line-height:1;user-select:none}
+.avatar-menu summary::-webkit-details-marker,.viewer-menu summary::-webkit-details-marker{display:none}
+.avatar-menu summary{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.avatar-menu-list{position:absolute;top:36px;right:0;min-width:150px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+.avatar-menu-list button{background:transparent;color:var(--ink);text-align:left;padding:8px 10px;border-radius:8px;font-weight:600}
+.avatar-menu-list button:hover{background:var(--surface-2)}
+.viewer-menu{position:absolute;top:16px;right:16px;z-index:2}
+.viewer-menu summary{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.viewer-menu-list{position:absolute;top:36px;right:0;min-width:160px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:2px}
+.viewer-menu-list button{background:transparent;color:var(--ink);text-align:left;padding:8px 10px;border-radius:8px;font-weight:600}
+.viewer-menu-list button:hover{background:var(--surface-2)}
+.photo-dialog{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,12,20,.72)}
+.photo-dialog-card{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;box-shadow:var(--shadow)}
+.photo-dialog-card img{width:150px;height:150px;border-radius:50%;object-fit:cover;display:block;margin:14px auto;background:var(--primary-soft)}
+.photo-dialog-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.profile-head{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+.profile-name{font-size:20px;font-weight:800;letter-spacing:-.35px;line-height:1.2;color:var(--ink);background:none}
+.profile-address{color:var(--muted);font-size:13px;margin-top:3px}
+.profile-head .badge{margin-top:7px}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+.section-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:transparent;color:var(--ink);padding:0;text-align:left}
+.section-toggle .sub{margin-top:0}
+.switch-line{display:flex;align-items:center;gap:9px;margin:8px 0}
+.switch-line input{width:auto;margin:0}
+.ico{width:16px;height:16px;fill:currentColor;vertical-align:-3px;margin-right:6px;flex:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.comment-card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
+.comment-head{display:flex;gap:10px;align-items:center}
+.rating{color:var(--warn);font-weight:800;font-size:12.5px;margin-top:2px}
+.photo-preview{display:block;max-width:100%;max-height:280px;border-radius:12px;border:1px solid var(--line);margin:10px 0}
+.profile-hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.post-author{display:inline-flex;flex-direction:row;align-items:center;gap:9px;margin:0 0 10px;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:default}
+button.post-author{cursor:pointer}
+.post-author .avatar{width:36px;height:36px;font-size:14px}
+.post-author strong{font-size:14px;font-weight:750;letter-spacing:-.2px}
+.post-description{color:var(--muted);font-size:13.5px;line-height:1.5;max-width:640px;margin:0 0 12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.chat-grid{grid-template-columns:1fr}.chat-list{max-height:32vh}.chat-thread{height:60vh}main{padding:16px}header{padding:12px 16px}.header-search{width:100%}.header-search input{width:100%;flex:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const root = document.getElementById('app');
+function readStoredArray(key){
+  try{
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(value) ? value : [];
+  }catch(_){ return []; }
+}
+const state = {
+  token: localStorage.getItem('tm_token') || '',
+  user: null, profile: null, tab: 'home',
+  requests: [], bids: [], jobs: [], notes: [], inspections: [],
+  detail: null, form: null, offline: false,
+  techSearch: '', techResults: [], techProfile: null, techProfileId: null, techRequestId: null,
+  searchHistory: readStoredArray('tm_search_history'),
+  requestComments: [], newRequestPhoto: '', photoSuggestion: null,
+  queue: readStoredArray('tm_queue'),
+  dark: localStorage.getItem('tm_dark') === '1',
+  securityOpen: false, settingsOpen: false,
+  pendingAvatar: '', toast: '', smsResult: '', socket: null,
+  authMode: 'signin', authPhone: '', authName: '', authAddress: '', authRole: 'homeowner',
+  chat: { conversations: [], requestId: null, withId: null, messages: [], drafts: {}, forceScroll: false }
+};
+document.documentElement.dataset.theme = state.dark ? 'dark' : 'light';
+
+function clearSessionState(){
+  state.detail = null; state.form = null; state.requestComments = []; state.photoSuggestion = null;
+  state.techProfileId = null; state.techRequestId = null; state.techProfile = null;
+  state.chat = { conversations: [], requestId: null, withId: null, messages: [], drafts: {} };
+}
+
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function skillsText(value){
+  if(Array.isArray(value)) return value.map(String).join(', ');
+  const inner = String(value ?? '').replace(/^\{/, '').replace(/\}$/, '');
+  return inner ? inner.split(',').map(item => item.trim().replace(/^"/, '').replace(/"$/, '')).join(', ') : '';
+}
+function peso(value){ return value === null || value === undefined || value === '' ? '₱?' : '₱' + Number(value).toLocaleString(); }
+function short(id){ return String(id || '').slice(0,8); }
+function shortTime(value){
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+function dayLabel(value){
+  const date = new Date(value);
+  if(Number.isNaN(date.getTime())) return 'Earlier';
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diff = Math.round((today - day) / 86400000);
+  if(diff === 0) return 'Today';
+  if(diff === 1) return 'Yesterday';
+  return date.toLocaleDateString(undefined, {month:'short',day:'numeric',year:date.getFullYear() === now.getFullYear() ? undefined : 'numeric'});
+}
+function chatAvatarButton(id,name,avatarUrl,requestId){
+  if(!id) return '<span class="avatar-spacer"></span>';
+  const requestArg = requestId ? ',\'' + esc(requestId) + '\'' : '';
+  return '<button type="button" class="msg-avatar" aria-label="View ' + esc(name || 'profile') + ' profile" onclick="event.stopPropagation();openProfile(\'' + esc(id) + '\',true' + requestArg + ')">' + avatarHtml({name,avatar_url:avatarUrl},false) + '</button>';
+}
+function autoGrow(input){
+  if(!input) return;
+  input.style.height = 'auto';
+  const next = Math.min(input.scrollHeight, 360);
+  input.style.height = next + 'px';
+  input.style.overflowY = input.scrollHeight > 360 ? 'auto' : 'hidden';
+}
+function badge(status){ return '<span class="badge ' + esc(status) + '">' + esc(String(status).replace(/_/g,' ')) + '</span>'; }
+function avatarHtml(user, large, viewable, own){
+  const initial = esc(String(user.name || 'U').trim().slice(0,1).toUpperCase());
+  const image = user.avatar_url ? '<img src="' + esc(user.avatar_url) + '" alt="">' : initial;
+  const inner = '<span class="avatar' + (large ? ' lg' : '') + '">' + image + '</span>';
+  if(viewable && user.avatar_url){
+    return '<button type="button" class="avatar-view" aria-label="View profile picture" title="View profile picture" onclick="viewPhoto(this.querySelector(\'img\').src,' + (own ? 'true' : 'false') + ')">' + inner + '</button>';
+  }
+  return inner;
+}
+function profileLink(id, name, avatarUrl, sub, requestId){
+  const inner = '<strong>' + esc(name || 'User') + '</strong>' + (sub ? ' · <span class="sub">' + esc(sub) + '</span>' : '');
+  const style = 'padding:0;display:inline-flex;gap:8px;align-items:center;text-align:left;color:inherit;background:none;border:0;cursor:pointer';
+  if(!id) return '<span style="' + style + '">' + avatarHtml({name,avatar_url:avatarUrl},false) + '<span>' + inner + '</span></span>';
+  const requestArg = requestId ? ',\'' + esc(requestId) + '\'' : '';
+  return '<button type="button" class="ghost" style="' + style + '" onclick="event.stopPropagation();openProfile(\'' + esc(id) + '\',true' + requestArg + ')">' + avatarHtml({name,avatar_url:avatarUrl},false) + '<span>' + inner + '</span></button>';
+}
+function postAuthorHtml(id, name, avatarUrl, requestId){
+  const inner = avatarHtml({name,avatar_url:avatarUrl},false) + '<strong>' + esc(name || 'Homeowner') + '</strong>';
+  if(!id) return '<div class="post-author">' + inner + '</div>';
+  const requestArg = requestId ? ',\'' + esc(requestId) + '\'' : '';
+  return '<button type="button" class="post-author" onclick="event.stopPropagation();openProfile(\'' + esc(id) + '\',true' + requestArg + ')">' + inner + '</button>';
+}
+function icon(name){
+  if(name === 'settings'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.5 11a7.8 7.8 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2h4l.4-2c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>';
+  }
+  if(name === 'moon'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>';
+  }
+  if(name === 'search'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 10 3Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" fill-rule="evenodd"/></svg>';
+  }
+  if(name === 'home'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3L12 3Z"/></svg>';
+  }
+  if(name === 'work'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V3h8v2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3Zm0 2H5v12h14V7h-3v3H8V7Z"/></svg>';
+  }
+  if(name === 'job'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<g transform="rotate(-45 12 12)"><rect x="1.8" y="9.3" width="6.4" height="5.4" rx="1.6"/><rect x="8" y="11" width="11.4" height="2"/><rect x="19.4" y="10.6" width="2.6" height="2.8" rx=".5"/></g>' +
+      '<g transform="rotate(45 12 12)"><rect x="6" y="10.8" width="13" height="2.4" rx="1.2"/><path fill-rule="evenodd" d="M5 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></g>' +
+      '</svg>';
+  }
+  if(name === 'alert'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v2h16v-2l-2-3V8a6 6 0 0 0-6-6Zm0 20a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3Z"/></svg>';
+  }
+  if(name === 'chat'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm15 5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2l-3-2h-4a2 2 0 0 1-2-2v-1h6a2 2 0 0 0 2-2v-4Z"/></svg>';
+  }
+  if(name === 'comment'){
+    return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>';
+  }
+  return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2.2M12 19.8V22M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2 12h2.2M19.8 12H22M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+function themeIcon(){ return state.dark ? icon('moon') : icon('sun'); }
+function themeLabel(){ return state.dark ? 'Switch to light mode' : 'Switch to dark mode'; }
+function addressTokens(value){
+  const stop = new Set(['the','and','for','city','municipality','province','street','barangay','brgy']);
+  return String(value || '').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(t => t.length > 2 && !stop.has(t));
+}
+function isNear(first, second){
+  const other = new Set(addressTokens(second));
+  return addressTokens(first).some(t => other.has(t));
+}
+function nearBadge(techAddress, referenceAddress){
+  return isNear(techAddress, referenceAddress) ? '<span class="badge">Near you</span>' : '';
+}
+
+function toggleTheme(){
+  state.dark = !state.dark;
+  localStorage.setItem('tm_dark', state.dark ? '1' : '0');
+  document.documentElement.dataset.theme = state.dark ? 'dark' : 'light';
+  if(state.user) render();
+}
+
+async function api(path, method='GET', body=null, useQueue=true){
+  if(state.offline && method !== 'GET' && useQueue){
+    state.queue.push({path, method, body});
+    localStorage.setItem('tm_queue', JSON.stringify(state.queue));
+    state.toast = 'Saved offline. Fallback: ' + smsFor(path, body);
+    render();
+    return {queued:true};
+  }
+  const response = await fetch('/api/' + path, {
+    method,
+    headers:{'Content-Type':'application/json', ...(state.token ? {Authorization:'Bearer ' + state.token} : {})},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if(!response.ok) throw new Error(data.error || 'Request failed (' + response.status + ')');
+  return data;
+}
+function smsFor(path, body){
+  if(path === 'bids') return 'BID ' + short(body && body.request_id) + ' ' + (body && body.amount);
+  if(/^bids\/[^/]+\/accept$/.test(path)) return 'ACCEPT ' + short(path.split('/')[1]);
+  if(path.startsWith('jobs/')) return 'STATUS ' + short(path.split('/')[1]);
+  return 'queued';
+}
+
+function connectSocket(){
+  if(state.socket || typeof io === 'undefined') return;
+  state.socket = io({auth:{token:state.token}});
+  state.socket.on('message:new', () => {
+    if(state.tab === 'chat'){ loadChat().then(render); }
+    else { state.toast = 'New message received'; render(); }
+  });
+  state.socket.on('notification', () => { load(); });
+  state.socket.on('bid:new', () => { load(); });
+}
+
+async function load(){
+  if(!state.token) return;
+  try{
+    const previousUserId = state.user ? state.user.id : '';
+    state.user = await api('auth/me');
+    if(previousUserId && previousUserId !== state.user.id) clearSessionState();
+    const [requests, jobs, notes, inspections] = await Promise.all([
+      api('requests'), api('jobs'), api('notifications'), api('inspections')
+    ]);
+    state.requests = requests; state.jobs = jobs; state.notes = notes; state.inspections = inspections;
+    if(state.user.role === 'technician'){
+      state.bids = await api('bids');
+      state.profile = await api('technicians/me');
+    } else {
+      state.bids = state.detail ? await api('requests/' + state.detail + '/bids') : [];
+    }
+    if(state.tab === 'chat') await loadChat();
+    connectSocket();
+    render();
+  }catch(error){ state.toast = error.message; logout(true); }
+}
+
+function captureAuthFields(){
+  const phone = document.getElementById('phone');
+  const name = document.getElementById('name');
+  const address = document.getElementById('address');
+  const role = document.getElementById('role');
+  if(phone) state.authPhone = phone.value.trim();
+  if(name) state.authName = name.value.trim();
+  if(address) state.authAddress = address.value.trim();
+  if(role) state.authRole = role.value;
+}
+function setAuthMode(mode){
+  captureAuthFields();
+  state.authMode = mode; state.toast = ''; render();
+}
+async function requestPasswordReset(){
+  captureAuthFields();
+  const phone = state.authPhone;
+  if(!phone){ state.toast = 'Enter the mobile number used by your account'; render(); return; }
+  try{
+    const r = await api('auth/password-reset/request','POST',{phone},false);
+    state.toast = r.code
+      ? 'Demo SMS logged to console · dev code ' + r.code + ' · ' + (r.phone || phone)
+      : 'Code sent to ' + (r.phone || phone);
+    render();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function verifyPasswordReset(){
+  captureAuthFields();
+  const phone = state.authPhone;
+  const code = (document.getElementById('reset_code') || {}).value?.trim() || '';
+  if(!code){ state.toast = 'Enter the verification code'; render(); return; }
+  try{
+    const r = await api('auth/password-reset/verify','POST',{phone,code},false);
+    clearSessionState();
+    state.token = r.token; localStorage.setItem('tm_token', r.token);
+    state.toast = 'Welcome back! You are signed in.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function createAccount(){
+  captureAuthFields();
+  const phone = state.authPhone;
+  const name = state.authName;
+  const address = state.authAddress;
+  const role = state.authRole;
+  const password = document.getElementById('new_password').value;
+  const confirmation = document.getElementById('confirm_password').value;
+  if(!phone){ state.toast = 'Mobile number is required'; render(); return; }
+  if(!name){ state.toast = 'Name is required'; render(); return; }
+  if(!address){ state.toast = 'Address is required'; render(); return; }
+  if(password.length < 8){ state.toast = 'Password must be at least 8 characters'; render(); return; }
+  if(password !== confirmation){ state.toast = 'Passwords do not match'; render(); return; }
+  try{
+    const result = await api('auth/register','POST',{phone,name,role,address,password},false);
+    clearSessionState();
+    state.token = result.token; localStorage.setItem('tm_token', result.token);
+    state.toast = 'Account created. Welcome to TechMatch!';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function passwordLogin(){
+  captureAuthFields();
+  const phone = state.authPhone;
+  const password = document.getElementById('login_password').value;
+  if(!phone || !password){ state.toast = 'Enter your mobile number and password'; render(); return; }
+  try{
+    const result = await api('auth/login','POST',{phone,password},false);
+    clearSessionState();
+    state.token = result.token; localStorage.setItem('tm_token', result.token);
+    state.toast = 'Welcome back!';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+function logout(silent){
+  if(state.socket){ state.socket.disconnect(); state.socket = null; }
+  state.token = ''; state.user = null; state.profile = null;
+  clearSessionState();
+  state.pendingAvatar = ''; state.smsResult = '';
+  state.authMode = 'signin'; state.authPhone = ''; state.authName = ''; state.authAddress = ''; state.authRole = 'homeowner'; state.securityOpen = false; state.settingsOpen = false;
+  localStorage.removeItem('tm_token');
+  if(!silent) state.toast = 'Logged out';
+  render();
+}
+function setTab(tab){
+  state.tab = tab; state.form = null; state.detail = null; state.requestComments = []; state.techProfileId = null; state.techProfile = null;
+  if(/^#(?:profile|tech)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  render();
+  if(tab === 'chat') loadChat().then(render);
+}
+function toggleOffline(){ state.offline = !state.offline; render(); }
+async function sync(){
+  const pending = state.queue.slice();
+  for(const action of pending){
+    try{
+      await api(action.path, action.method, action.body, false);
+      state.queue.shift(); localStorage.setItem('tm_queue', JSON.stringify(state.queue));
+    }catch(error){ state.toast = 'Sync stopped: ' + error.message; break; }
+  }
+  if(!state.queue.length) state.toast = 'All queued actions synced.';
+  await load();
+}
+async function openDetail(id){
+  state.detail = id; state.form = null; state.techProfileId = null; state.techProfile = null;
+  try{
+    if(state.user.role === 'homeowner') state.bids = await api('requests/' + id + '/bids');
+    state.requestComments = await api('requests/' + id + '/comments');
+  }catch(error){ state.toast = error.message; }
+  render();
+}
+function closeDetail(){ state.detail = null; state.requestComments = []; render(); }
+function showForm(form){ state.form = form; state.photoSuggestion = null; if(!form) state.newRequestPhoto = ''; render(); }
+function ownsRequest(request){ return !!state.user && state.user.id === request.homeowner_id; }
+function canEditRequest(request){ return ownsRequest(request) && ['open','bidding','inspection'].includes(request.status); }
+function canDeleteRequest(request){ return ownsRequest(request) && ['open','bidding','inspection','cancelled'].includes(request.status); }
+function startEditRequest(id){ state.newRequestPhoto = ''; showForm({edit:id}); }
+async function postComment(requestId){
+  const field = document.getElementById('comment_body');
+  const body = field ? field.value.trim() : '';
+  if(!body) return;
+  try{
+    await api('requests/' + requestId + '/comments','POST',{body});
+    state.requestComments = await api('requests/' + requestId + '/comments');
+    state.toast = 'Comment posted.';
+    render();
+  }catch(error){ state.toast = error.message; render(); }
+}
+
+function analyzePhotoPixels(dataUrl){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const size = 72;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d', {willReadFrequently:true});
+        if(!ctx) throw new Error('Canvas is unavailable');
+        ctx.drawImage(img, 0, 0, size, size);
+        const pixels = ctx.getImageData(0, 0, size, size).data;
+        const lum = [];
+        let total = 0, min = 255, max = 0, dark = 0, light = 0, blue = 0, brown = 0, red = 0, saturated = 0;
+        for(let i = 0; i < pixels.length; i += 4){
+          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+          const value = 0.299 * r + 0.587 * g + 0.114 * b;
+          lum.push(value); total += value;
+          if(value < min) min = value;
+          if(value > max) max = value;
+          if(value < 55) dark++;
+          if(value > 205) light++;
+          if(b > r + 20 && b > g + 8) blue++;
+          if(r > b + 25 && g > b + 8 && r > 90) brown++;
+          if(r > g + 35 && r > b + 35) red++;
+          if(Math.max(r, g, b) - Math.min(r, g, b) > 55) saturated++;
+        }
+        let edge = 0;
+        for(let y = 1; y < size; y++){
+          for(let x = 1; x < size; x++){
+            const i = y * size + x;
+            edge += Math.abs(lum[i] - lum[i - 1]) + Math.abs(lum[i] - lum[i - size]);
+          }
+        }
+        const count = lum.length;
+        resolve({
+          brightness: total / count,
+          contrast: max - min,
+          edge: edge / ((size - 1) * (size - 1) * 2),
+          dark: dark / count, light: light / count,
+          blue: blue / count, brown: brown / count,
+          red: red / count, saturated: saturated / count
+        });
+      }catch(error){ reject(error); }
+    };
+    img.onerror = () => reject(new Error('Could not read this image'));
+    img.src = dataUrl;
+  });
+}
+function classifyPhoto(f){
+  const guesses = [];
+  if(f.edge > 14 && f.contrast > 120 && f.dark > 0.2) guesses.push({category:'electrical', score:0.78, description:'Possible wiring, outlet or breaker-panel damage. Keep power off until a technician checks it.'});
+  if(f.brown > 0.15 || f.blue > 0.2 || (f.blue > 0.1 && f.light > 0.3)) guesses.push({category:'plumbing', score:0.72, description:'Possible pipe, leak or water-damage issue. Add where the water appears and whether it is still leaking.'});
+  if(f.light > 0.35 && f.edge > 12 && f.saturated < 0.35) guesses.push({category:'appliance', score:0.64, description:'Possible appliance fault. Add the brand, model and any error light or code shown.'});
+  if(!guesses.length || f.edge < 6) guesses.push({category:'other', score:0.42, description:'Photo added. Describe what is broken, when it started and what you already tried.'});
+  guesses.sort((a, b) => b.score - a.score);
+  return {category:guesses[0].category, confidence:guesses[0].score, description:guesses[0].description};
+}
+function photoSuggestionHtml(){
+  const s = state.photoSuggestion;
+  if(!s) return '';
+  if(s.error) return '<span class="badge warn">Photo analysis unavailable</span> ' + esc(s.error);
+  return '<span class="badge open">Photo suggestion</span> ' + esc(s.category) + ' · ' + Math.round(s.confidence * 100) + '% · ' + esc(s.description) + ' Confirm before posting.';
+}
+function updatePhotoSuggestion(){
+  const box = document.getElementById('photo_ai');
+  if(box) box.innerHTML = photoSuggestionHtml();
+}
+async function suggestFromPhoto(dataUrl){
+  try{
+    const features = await analyzePhotoPixels(dataUrl);
+    state.photoSuggestion = classifyPhoto(features);
+    const category = document.getElementById('f_category');
+    if(category && (category.value === 'other' || !category.value)) category.value = state.photoSuggestion.category;
+    const description = document.getElementById('f_desc');
+    if(description && !description.value.trim()){
+      description.value = state.photoSuggestion.description;
+      autoGrow(description);
+    }
+  }catch(error){ state.photoSuggestion = {error:error.message}; }
+  updatePhotoSuggestion();
+}
+function photoPreviewHtml(){
+  const editing = state.form && state.form.edit ? state.requests.find(r => r.id === state.form.edit) : null;
+  const current = editing && editing.photo_url && !state.newRequestPhoto
+    ? '<div class="hint">Current photo · <label style="display:inline-flex;gap:6px;align-items:center"><input id="f_remove_photo" type="checkbox" style="width:auto;margin:0"> Remove current photo</label></div><img class="photo-preview" src="' + esc(editing.photo_url) + '">'
+    : '';
+  const fresh = state.newRequestPhoto
+    ? '<div class="hint">New photo added. <button type="button" class="ghost" onclick="removeRequestPhoto()">Remove</button></div><img class="photo-preview" src="' + esc(state.newRequestPhoto) + '">'
+    : '';
+  return current + fresh;
+}
+function updateRequestPhoto(){
+  const preview = document.getElementById('photo_preview_box');
+  if(preview) preview.innerHTML = photoPreviewHtml();
+  updatePhotoSuggestion();
+}
+function removeRequestPhoto(){
+  state.newRequestPhoto = ''; state.photoSuggestion = null;
+  const remove = document.getElementById('f_remove_photo');
+  if(remove) remove.checked = true;
+  updateRequestPhoto();
+}
+function onRequestPhotoPicked(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(file.size > 12000000){ state.toast = 'Photo must be smaller than 12 MB'; render(); return; }
+  state.photoSuggestion = null;
+  const ai = document.getElementById('photo_ai');
+  if(ai) ai.innerHTML = '<span class="badge warn">Analyzing photo...</span>';
+  const reader = new FileReader();
+  reader.onload = async () => {
+    state.newRequestPhoto = String(reader.result || '');
+    updateRequestPhoto();
+    await suggestFromPhoto(state.newRequestPhoto);
+  };
+  reader.readAsDataURL(file);
+}
+function requestTitle(category, description){
+  const firstLine = String(description || '').trim().split(/\n/)[0].trim();
+  return (firstLine || String(category || 'other') + ' repair request').slice(0,120);
+}
+async function postRequest(){
+  const category = document.getElementById('f_category').value;
+  const description = document.getElementById('f_desc').value.trim();
+  const body = {
+    category,
+    title: requestTitle(category, description),
+    description,
+    address: document.getElementById('f_address').value.trim(),
+    budget_min: document.getElementById('f_min').value.trim() || null,
+    budget_max: document.getElementById('f_max').value.trim() || null,
+    needs_inspection: document.getElementById('f_inspection').checked
+  };
+  if(state.newRequestPhoto) body.photo_data_url = state.newRequestPhoto;
+  try{ await api('requests','POST',body); state.form = null; state.newRequestPhoto = ''; state.photoSuggestion = null; state.toast = 'Request posted. Nearby technicians can see the photo and comments.'; await load(); }
+  catch(error){ state.toast = error.message; render(); }
+}
+async function saveRequest(requestId){
+  const get = id => document.getElementById(id);
+  const category = get('f_category').value;
+  const description = get('f_desc').value.trim();
+  const body = {
+    category,
+    title: requestTitle(category, description),
+    description,
+    address: get('f_address').value.trim(),
+    budget_min: get('f_min').value.trim() || null,
+    budget_max: get('f_max').value.trim() || null,
+    needs_inspection: get('f_inspection').checked,
+    remove_photo: !!(get('f_remove_photo') && get('f_remove_photo').checked)
+  };
+  if(state.newRequestPhoto) body.photo_data_url = state.newRequestPhoto;
+  try{
+    await api('requests/' + requestId,'PATCH',body);
+    state.form = null; state.newRequestPhoto = ''; state.photoSuggestion = null; state.toast = 'Request updated.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function deleteRequest(requestId){
+  if(!window.confirm('Delete this post? Offers, comments and messages on it will also be removed.')) return;
+  try{
+    await api('requests/' + requestId,'DELETE',{});
+    state.form = null; state.newRequestPhoto = ''; state.detail = null; state.toast = 'Request deleted.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function placeBid(requestId){
+  const body = {
+    request_id: requestId,
+    amount: document.getElementById('b_amount').value.trim(),
+    note: document.getElementById('b_note').value.trim(),
+    kind: document.getElementById('b_kind').value
+  };
+  try{ await api('bids','POST',body); state.form = null; state.toast = 'Offer submitted.'; await load(); }
+  catch(error){ state.toast = error.message; render(); }
+}
+async function acceptBid(id){
+  try{ await api('bids/' + id + '/accept','POST',{}); state.toast = 'Offer accepted. You can now chat.'; await load(); }
+  catch(error){ state.toast = error.message; render(); }
+}
+async function chooseTechnician(technicianId, requestId){
+  const bid = state.bids.find(b => b.request_id === requestId && b.technician_id === technicianId);
+  if(!bid){ state.toast = 'Open an offer from this technician first.'; render(); return; }
+  await acceptBid(bid.id);
+  state.techProfileId = null; state.techRequestId = null; state.techProfile = null; state.detail = requestId;
+  render();
+}
+async function rejectBid(id){
+  try{ await api('bids/' + id + '/reject','POST',{}); await load(); }
+  catch(error){ state.toast = error.message; render(); }
+}
+async function completeInspection(id){
+  const body = {final_amount: document.getElementById('i_amount').value.trim(), notes: document.getElementById('i_notes').value.trim()};
+  try{ await api('inspections/' + id + '/complete','POST',body); state.form = null; state.toast = 'Final quote sent.'; await load(); }
+  catch(error){ state.toast = error.message; render(); }
+}
+async function jobStatus(id, status){
+  try{ await api('jobs/' + id + '/status','POST',{status}); await load(); }
+  catch(error){ state.toast = error.message; render(); }
+}
+async function rateJob(id, sentiment){
+  const field = document.getElementById('r_comment');
+  const comment = field ? field.value.trim() : '';
+  try{
+    await api('reviews','POST',{job_id:id, sentiment, comment});
+    state.form = null;
+    state.toast = sentiment === 'good' ? 'Thanks! Marked as good performance.' : 'Thanks for the feedback. Marked as poor performance.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function sendSmsCommand(){
+  const message = document.getElementById('sms_command').value.trim();
+  if(!message) return;
+  try{
+    const result = await api('sms/inbound','POST',{from:state.user.phone, message},false);
+    state.smsResult = message + '\n→ ' + JSON.stringify(result);
+    render(); await load();
+  }catch(error){ state.smsResult = error.message; render(); }
+}
+
+function searchHistoryHtml(){
+  if(!state.searchHistory.length) return '<div class="history-empty">No recent searches yet.</div>';
+  return '<div class="history-head"><span>Recent searches</span><button type="button" class="ghost" onclick="clearSearchHistory()">Clear</button></div>' +
+    state.searchHistory.map((term,index) =>
+      '<button type="button" class="history-item" onclick="runSearchHistory(' + index + ')">' + icon('search') + '<span>' + esc(term) + '</span></button>'
+    ).join('');
+}
+function showSearchHistory(){
+  const box = document.querySelector('.header-search');
+  const history = document.getElementById('search_history');
+  if(box && history){ history.innerHTML = searchHistoryHtml(); box.classList.add('open'); }
+}
+function hideSearchHistory(){
+  const box = document.querySelector('.header-search');
+  if(box) box.classList.remove('open');
+}
+function rememberSearch(value){
+  const term = String(value || '').trim();
+  if(!term) return;
+  state.searchHistory = [term, ...state.searchHistory.filter(item => String(item).toLowerCase() !== term.toLowerCase())].slice(0,6);
+  localStorage.setItem('tm_search_history', JSON.stringify(state.searchHistory));
+}
+function clearSearchHistory(){
+  state.searchHistory = [];
+  localStorage.removeItem('tm_search_history');
+  showSearchHistory();
+}
+function runSearchHistory(index){
+  const term = state.searchHistory[index];
+  if(term !== undefined) runSearch(term);
+}
+function runSearch(value){
+  const term = String(value || '').trim();
+  if(!term) return;
+  rememberSearch(term);
+  hideSearchHistory();
+  state.techSearch = term;
+  state.tab = 'tech';
+  state.form = null; state.detail = null; state.techProfileId = null; state.techProfile = null;
+  render();
+  searchTechnicians(term);
+}
+async function searchTechnicians(value){
+  state.techSearch = value;
+  if(!value.trim()){ state.techResults = []; renderTechResults(); return; }
+  try{
+    state.techResults = await api('technicians?search=' + encodeURIComponent(value.trim()));
+    renderTechResults();
+  }catch(error){ state.toast = error.message; render(); }
+}
+function renderTechResults(){
+  const box = document.getElementById('tech_results');
+  if(box) box.innerHTML = techResultsHtml();
+}
+function techResultsHtml(){
+  if(!state.techSearch.trim()) return '<div class="empty">Search by name, skill or area to find available technicians.</div>';
+  if(!state.techResults.length) return '<div class="empty">No available technicians matched your search.</div>';
+  return '<div class="tech-grid">' + state.techResults.map(t =>
+    '<div class="card"><div class="profile-head">' + avatarHtml({name:t.name,avatar_url:t.avatar_url},false,true) +
+    '<div><div class="title">' + esc(t.name) + '</div><div class="rating">★ ' + esc(Number(t.rating).toFixed(1)) + ' · ' + esc(t.completed_jobs) + ' jobs</div></div></div>' +
+    '<div class="sub">' + esc(skillsText(t.skills) || 'No skills listed') + '</div>' +
+    '<div class="sub">' + esc(t.address || 'Area not set') + ' · ' + esc(t.verification_status) + '</div>' +
+    '<div class="actions"><button onclick="openTechnician(\'' + t.user_id + '\')">View profile</button></div></div>'
+  ).join('') + '</div>';
+}
+function techView(){
+  return '<div class="card"><div class="title">Find a technician</div>' +
+    '<div class="sub">Use the search field at the top right to look up a name, skill or area, then open a profile to see ratings and reviews.</div>' +
+    '<div id="tech_results">' + techResultsHtml() + '</div></div>';
+}
+async function openProfile(id, updateHash=true, requestId=null){
+  state.techProfileId = id; state.techRequestId = requestId; state.techProfile = null;
+  if(updateHash && location.hash !== '#profile/' + id) location.hash = 'profile/' + id;
+  render();
+  try{
+    const profile = await api('users/' + id);
+    state.techProfile = { ...profile, ...(profile.technician || {}), user_id: profile.id, role: profile.role };
+    if(requestId && !state.requests.some(r => r.id === requestId)){
+      try{
+        const req = await api('requests/' + encodeURIComponent(requestId));
+        state.requests = [...state.requests.filter(r => r.id !== requestId), req];
+      }catch(_){}
+    }
+    if(state.techProfileId === id) render();
+  }catch(error){ state.toast = error.message; if(state.techProfileId === id) render(); }
+}
+async function openTechnician(id, updateHash=true, requestId=null){
+  return openProfile(id, updateHash, requestId);
+}
+function closeTechnician(){
+  state.techProfileId = null; state.techRequestId = null; state.techProfile = null;
+  if(/^#(?:profile|tech)\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  render();
+}
+function technicianProfileView(){
+  const t = state.techProfile;
+  if(!t) return '<div class="empty">Loading profile…</div>';
+  const isTechnician = t.role === 'technician' || !!t.technician;
+  const reviews = isTechnician ? (t.reviews || []) : [];
+  const request = state.requests.find(r => r.id === state.techRequestId);
+  const nearby = nearBadge(t.address, request ? request.address : '');
+  const userId = t.user_id || t.id;
+  const choose = isTechnician && state.user.role === 'homeowner' && request
+    ? '<button onclick="chooseTechnician(\'' + userId + '\',\'' + request.id + '\')">Choose this technician</button>' : '';
+  const canChat = !!request && ((isTechnician && state.user.role === 'homeowner') || (!isTechnician && state.user.role !== 'homeowner'));
+  const chatAction = canChat
+    ? '<button type="button" class="icon-btn secondary" title="Message ' + esc(t.name) + '" aria-label="Message ' + esc(t.name) + '" onclick="' +
+      (isTechnician
+        ? 'messageTechnician(\'' + esc(userId) + '\',\'' + esc(request.id) + '\')'
+        : 'messageHomeowner(\'' + esc(request.id) + '\')') + '">' + icon('chat') + ' Message</button>'
+    : '';
+  const status = isTechnician
+    ? esc(t.verification_status || 'unverified') + ' · ' + (t.is_available ? 'Available for work' : 'Currently unavailable')
+    : 'Homeowner account';
+  const rating = isTechnician
+    ? '<div class="rating">★ ' + esc(Number(t.rating || 0).toFixed(1)) + ' rating · ' + esc(t.completed_jobs || 0) + ' completed jobs ' + nearby + '</div>'
+    : '';
+  const details = isTechnician
+    ? '<div class="sub">Skills: ' + esc(skillsText(t.skills) || 'None listed') + '</div>'
+    : '<div class="sub">This user posted the repair request.</div>';
+  const reviewCard = isTechnician
+    ? '<div class="card"><div class="title">Reviews (' + reviews.length + ')</div>' +
+      (reviews.length ? reviews.map(r =>
+        '<div class="comment-card"><div class="row"><strong>' + esc(r.rating) + ' ★</strong><span class="badge">' + esc(r.sentiment || 'review') + '</span></div>' +
+        '<div class="sub">' + esc(r.comment || 'No comment') + '</div><div class="sub">' + esc(r.reviewer_name || '') + ' · ' + esc(String(r.created_at).slice(0,16).replace('T',' ')) + '</div></div>'
+      ).join('') : '<div class="empty">No reviews yet.</div>') + '</div>'
+    : '';
+  return '<div class="actions"><button class="secondary" onclick="closeTechnician()">← Back</button>' + choose + '</div>' +
+    '<div class="card profile-hero">' + avatarHtml({name:t.name,avatar_url:t.avatar_url},true,true) +
+    '<div><div class="row" style="justify-content:flex-start;gap:8px"><div class="title">' + esc(t.name) + '</div>' + chatAction + '</div><div class="sub">' + status + '</div>' + rating +
+    '<div class="sub">' + esc(t.address || 'Area not set') + '</div></div></div>' +
+    '<div class="card">' + details + '</div>' +
+    reviewCard;
+}
+window.addEventListener('hashchange', () => {
+  const match = location.hash.match(/^#(?:profile|tech)\/(.+)$/);
+  if(match){
+    const id = decodeURIComponent(match[1]);
+    if(id !== state.techProfileId) openProfile(id, false);
+  }else if(state.techProfileId){
+    state.techProfileId = null; state.techRequestId = null; state.techProfile = null; render();
+  }
+});
+
+async function loadChat(){
+  state.chat.conversations = await api('conversations');
+  if(!state.chat.requestId && state.chat.conversations.length){
+    const first = state.chat.conversations[0];
+    await openChat(first.request_id, first.sender_id === state.user.id ? first.receiver_id : first.sender_id, false);
+  } else {
+    await refreshMessages();
+  }
+}
+async function openChat(requestId, withId, shouldRender=true){
+  state.chat.requestId = requestId;
+  state.chat.withId = withId;
+  state.chat.forceScroll = true;
+  await refreshMessages();
+  if(shouldRender) render();
+}
+async function messageHomeowner(requestId){
+  const request = state.requests.find(r => r.id === requestId);
+  state.detail = null; state.form = null;
+  state.techProfileId = null; state.techProfile = null;
+  state.tab = 'chat';
+  await openChat(requestId, request ? request.homeowner_id : '', false);
+  render();
+}
+async function messageTechnician(technicianId, requestId){
+  state.detail = null; state.form = null;
+  state.techProfileId = null; state.techProfile = null;
+  state.tab = 'chat';
+  await openChat(requestId, technicianId, false);
+  render();
+}
+async function refreshMessages(){
+  if(!state.chat.requestId){ state.chat.messages = []; return; }
+  try{
+    state.chat.messages = await api('messages?request_id=' + encodeURIComponent(state.chat.requestId));
+    state.chat.messages.filter(m => m.receiver_id === state.user.id && !m.is_read)
+      .forEach(m => api('messages/' + m.id + '/read','POST',{}).catch(() => {}));
+    state.chat.conversations = await api('conversations');
+  }catch(error){ state.toast = error.message; }
+}
+async function sendMessage(){
+  const input = document.getElementById('chat_input');
+  const body = input ? input.value.trim() : '';
+  if(!body || !state.chat.requestId) return;
+  const requestId = state.chat.requestId;
+  const payload = {request_id: requestId, body};
+  if(state.user.role === 'homeowner' && state.chat.withId) payload.technician_id = state.chat.withId;
+  try{
+    await api('messages','POST',payload);
+    state.chat.drafts[requestId] = '';
+    state.chat.forceScroll = true;
+    if(input) input.value = '';
+    await refreshMessages(); render();
+  }catch(error){ state.toast = error.message; render(); }
+}
+setInterval(() => { if(state.tab === 'chat' && state.token && !state.offline) loadChat().then(render); }, 6000);
+
+function pwInput(id, attributes, placeholder){
+  return '<span class="pw-field"><input id="' + id + '" type="password" ' + (attributes || '') +
+    ' placeholder="' + (placeholder || '') + '"><button type="button" class="pw-toggle" aria-label="Show password" onclick="togglePassword(\'' +
+    id + '\',this)">Show</button></span>';
+}
+function togglePassword(id, button){
+  const field = document.getElementById(id);
+  if(!field) return;
+  const show = field.type === 'password';
+  field.type = show ? 'text' : 'password';
+  button.textContent = show ? 'Hide' : 'Show';
+  button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+}
+function loginView(){
+  const creating = state.authMode === 'create';
+  const recovering = state.authMode === 'recover';
+  const title = creating ? 'Create your account' : recovering ? 'Forgot your password?' : 'Welcome back';
+  const subtitle = creating
+    ? "Join your neighborhood's trusted repair network."
+    : recovering
+      ? "We'll text a code to the mobile number on your account. Enter it to sign right back in."
+      : 'Sign in to find trusted local help.';
+  const roleOptions = ['homeowner','technician'].map(role =>
+    '<option value="' + role + '"' + (state.authRole === role ? ' selected' : '') + '>' +
+    (role === 'homeowner' ? 'Homeowner' : 'Technician') + '</option>').join('');
+  const signInForm =
+    '<label class="login-field">Password</label>' + pwInput('login_password', 'autocomplete="current-password"', 'Your password') +
+    '<button class="login-link" onclick="setAuthMode(\'recover\')">Forgot password?</button>' +
+    '<button class="login-primary" onclick="passwordLogin()">Sign in</button>';
+  const recoverForm =
+    '<button class="login-primary" onclick="requestPasswordReset()">Send verification code</button>' +
+    '<label class="login-field">6-digit code</label><input id="reset_code" inputmode="numeric" maxlength="6" placeholder="Enter the code from your SMS">' +
+    '<button class="login-primary" onclick="verifyPasswordReset()">Verify &amp; sign in</button>' +
+    '<button class="login-link" onclick="setAuthMode(\'signin\')">Back to sign in</button>';
+  const createForm =
+    '<label class="login-field">Full name</label><input id="name" value="' + esc(state.authName) + '" placeholder="Your full name">' +
+    '<label class="login-field">Address / area</label><input id="address" value="' + esc(state.authAddress) + '">' +
+    '<div class="login-hint">Only your general area is shared. No exact house number needed.</div>' +
+    '<label class="login-field">Account type</label><select id="role">' + roleOptions + '</select>' +
+    '<label class="login-field">Create password</label>' + pwInput('new_password', 'autocomplete="new-password"', 'At least 8 characters') +
+    '<label class="login-field">Confirm password</label>' + pwInput('confirm_password', 'autocomplete="new-password"', 'Repeat your password') +
+    '<button class="login-primary" onclick="createAccount()">Create account</button>' +
+    '<button class="login-link" onclick="setAuthMode(\'signin\')">Already have an account? Sign in</button>';
+  const tabs =
+    '<div class="login-tabs">' +
+    '<button class="' + (creating ? '' : 'active') + '" onclick="setAuthMode(\'signin\')">Sign in</button>' +
+    '<button class="' + (creating ? 'active' : '') + '" onclick="setAuthMode(\'create\')">Create account</button></div>';
+  return '<div class="card login">' +
+    '<img class="login-mark" src="/techmatch-logo.svg" alt="TechMatch logo">' +
+    '<div class="login-title">' + title + '</div>' +
+    '<div class="login-sub">' + subtitle + '</div>' +
+    (recovering ? '' : tabs) +
+    '<label class="login-field">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(state.authPhone) + '">' +
+    (creating ? createForm : recovering ? recoverForm : signInForm) +
+    (state.toast ? '<div class="banner info-bg" style="margin-top:14px">' + esc(state.toast) + '</div>' : '') + '</div>';
+}
+function header(){
+  return '<header>' +
+    '<div class="brand"><img class="brand-mark" src="/techmatch-logo.svg" alt=""><h1>TechMatch</h1></div><span class="badge">' + esc(state.user.role) + '</span><span class="spacer"></span>' +
+    (state.profile ? '<span>Rating ' + esc(Number(state.profile.rating).toFixed(1)) + ' ★ · ' + esc(state.profile.completed_jobs) + ' jobs</span>' : '') +
+    '<div class="header-search">' + icon('search') +
+      '<input id="global_search" type="search" placeholder="Search technicians..." value="' + esc(state.techSearch) + '" onfocus="showSearchHistory()" oninput="state.techSearch=this.value" onkeydown="if(event.key===\'Enter\')runSearch(this.value);if(event.key===\'Escape\')hideSearchHistory()" aria-label="Search technicians">' +
+      '<button type="button" onclick="runSearch(document.getElementById(\'global_search\').value)">Go</button>' +
+      '<div id="search_history" class="history"></div></div></header>';
+}
+function tabs(){
+  const list = state.user.role === 'technician'
+    ? [['home','Find Work','home'],['chat','Chat','chat'],['offers','My Offers','work'],['jobs','Jobs','job'],['alerts','Alerts','alert']]
+    : [['home','Requests','home'],['chat','Chat','chat'],['jobs','Jobs','job'],['alerts','Alerts','alert']];
+  const avatar = '<button type="button" class="nav-avatar' + (state.tab === 'profile' ? ' active' : '') + '" aria-label="Open profile" title="Profile" onclick="setTab(\'profile\')">' + avatarHtml(state.user, false) + '</button>';
+  return '<nav>' + avatar + list.map(t => {
+    const active = state.tab === t[0] ? 'active' : '';
+    return '<button class="' + active + '" onclick="setTab(\'' + t[0] + '\')" title="' + esc(t[1]) + '" aria-label="' + esc(t[1]) + '">' + icon(t[2]) + '</button>';
+  }).join('') + '</nav>';
+}
+function banner(){
+  let html = '';
+  if(state.offline) html += '<div class="banner warn-bg"><span>Offline simulation: actions are saved and converted to SMS commands.</span></div>';
+  if(state.toast) html += '<div class="banner info-bg"><span>' + esc(state.toast) + '</span><button class="ghost" onclick="state.toast=\'\';render()">×</button></div>';
+  return html;
+}
+function requestMediaHtml(request, height){
+  const photos = Array.isArray(request.photo_urls) && request.photo_urls.length
+    ? request.photo_urls
+    : (request.photo_url ? [request.photo_url] : []);
+  const videos = Array.isArray(request.videos) && request.videos.length
+    ? request.videos
+    : (request.video_url ? [{ url: request.video_url, mime: request.video_mime || '' }] : []);
+  if(!photos.length && !videos.length) return '';
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+    photos.map(url => '<img class="photo-preview" style="max-height:' + height + 'px;cursor:zoom-in" src="' + esc(url) + '" alt="Repair photo" onclick="viewImage(this.src)">').join('') +
+    videos.map(video => '<video controls preload="metadata" style="max-height:' + height + 'px;max-width:100%" src="' + esc(video.url) + '"></video>').join('') +
+    '</div>';
+}
+function viewImage(src){
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out;padding:24px';
+  const image = document.createElement('img');
+  image.src = src;
+  image.style.cssText = 'max-width:100%;max-height:100%';
+  overlay.appendChild(image);
+  overlay.onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
+}
+function requestCard(request, tech){
+  const action = tech
+    ? '<button onclick="showForm({bid:\'' + request.id + '\'})">Place offer</button><button class="secondary" onclick="openDetail(\'' + request.id + '\')">View details</button>'
+    : '<button class="secondary" onclick="openDetail(\'' + request.id + '\')">View offers</button>';
+  const manage = ownsRequest(request)
+    ? (canEditRequest(request) ? '<button class="secondary" onclick="startEditRequest(\'' + request.id + '\')">Edit post</button>' : '') +
+      (canDeleteRequest(request) ? '<button class="danger" onclick="deleteRequest(\'' + request.id + '\')">Delete post</button>' : '')
+    : '';
+  const commentCount = Number(request.comment_count || 0);
+  const commentButton = '<button class="secondary icon-btn" title="' + commentCount + ' comments" aria-label="Open comments" onclick="openDetail(\'' + request.id + '\')">' + icon('comment') + (commentCount ? '<span>' + commentCount + '</span>' : '') + '</button>';
+  const inspection = request.needs_inspection ? '<span class="badge inspection">inspection requested</span> ' : '';
+  return '<div class="card">' +
+
+    postAuthorHtml(request.homeowner_id, request.homeowner_name || 'Homeowner', request.homeowner_avatar_url || '', request.id) +
+    (request.description ? '<div class="post-description">' + esc(request.description) + '</div>' : '') +
+    '<div class="row"><div class="sub">' + esc(request.category) + ' · ' + esc(request.address) + ' · ref ' + short(request.id) + '</div>' + badge(request.status) + '</div>' +
+    requestMediaHtml(request, 150) +
+    '<div class="row" style="margin-top:12px"><div>' + inspection + 'Budget ' + peso(request.budget_min) + ' – ' + peso(request.budget_max) + '</div><div class="actions">' + commentButton + action + manage + '</div></div></div>';
+}
+function requestForm(request){
+  const edit = !!request;
+  const value = field => request ? esc(request[field] === null || request[field] === undefined ? '' : request[field]) : '';
+  const categories = ['electrical','plumbing','appliance','other'].map(c =>
+    '<option value="' + c + '"' + (request && request.category === c ? ' selected' : '') + '>' + c + '</option>'
+  ).join('');
+  return '<div class="card"><div class="title">' + (edit ? 'Edit repair request' : 'Post a repair request') + '</div>' +
+    '<label>Category</label><select id="f_category">' + categories + '</select>' +
+    '<label>Caption / details</label><textarea id="f_desc" class="auto-grow" maxlength="5000" placeholder="What is broken, when it started, and what you already tried..." oninput="autoGrow(this)">' + value('description') + '</textarea>' +
+    '<label>Photo of the broken appliance</label><input type="file" id="f_photo" accept="image/*" onchange="onRequestPhotoPicked(this)"><div class="hint">JPEG, PNG, WebP or GIF up to 12 MB. The category and caption are filled in automatically from your photo; edit them before posting.</div>' +
+    '<div id="photo_ai" class="hint">' + photoSuggestionHtml() + '</div><div id="photo_preview_box">' + photoPreviewHtml() + '</div>' +
+    '<div class="grid"><div><label>Address</label><input id="f_address" value="' + value('address') + '"></div><div><label>Budget min / max</label><div style="display:flex;gap:8px"><input id="f_min" placeholder="min" value="' + value('budget_min') + '"><input id="f_max" placeholder="max" value="' + value('budget_max') + '"></div></div></div>' +
+    '<label style="display:flex;gap:9px;align-items:center"><input id="f_inspection" type="checkbox" style="width:auto;margin:0"' + (request && request.needs_inspection ? ' checked' : '') + '> Require a physical inspection before the final quote</label>' +
+    '<div class="actions"><button onclick="' + (edit ? 'saveRequest(\'' + esc(request.id) + '\')' : 'postRequest()') + '">' + (edit ? 'Save changes' : 'Post request') + '</button><button class="secondary" onclick="showForm(null)">Cancel</button></div></div>';
+}
+function newRequestForm(){ return requestForm(null); }
+function bidForm(requestId){
+  return '<div class="card"><div class="title">Submit an offer · ' + esc(short(requestId)) + '</div>' +
+    '<div class="grid"><div><label>Amount</label><input id="b_amount" placeholder="1500"></div>' +
+    '<div><label>Offer type</label><select id="b_kind"><option value="quote">Final quote</option><option value="inspection">Inspection fee</option></select></div></div>' +
+    '<label>Note</label><textarea id="b_note"></textarea>' +
+    '<div class="actions"><button onclick="placeBid(\'' + requestId + '\')">Send offer</button><button class="secondary" onclick="showForm(null)">Cancel</button></div></div>';
+}
+function bidCard(bid, request){
+  const tech = bid.technician || {};
+  const canMessage = state.user.role === 'homeowner' && bid.status !== 'rejected' && bid.status !== 'withdrawn';
+  const actions = (canMessage
+    ? '<button class="secondary" onclick="messageTechnician(\'' + bid.technician_id + '\',\'' + bid.request_id + '\')">Message technician</button>' : '') +
+    (state.user.role === 'homeowner' && bid.status === 'pending'
+      ? '<button onclick="acceptBid(\'' + bid.id + '\')">Choose this technician</button><button class="danger" onclick="rejectBid(\'' + bid.id + '\')">Reject</button>' : '');
+  const nearby = nearBadge(tech.address, request ? request.address : '');
+  return '<div class="card"><div class="row"><div class="profile-head">' +
+    '<div>' + profileLink(bid.technician_id, tech.name || 'Technician', tech.avatar_url || '', '', bid.request_id) +
+    '<div class="rating">★ ' + esc(Number(tech.rating || 0).toFixed(1)) + ' · ' + esc(tech.completed_jobs || 0) + ' jobs · ' + esc(tech.verification_status || '') + ' ' + nearby + '</div>' +
+    '<div class="sub">' + esc(tech.address || 'Area not set') + '</div></div></div>' +
+    '<span class="amount">' + peso(bid.amount) + '</span>' + badge(bid.status) + '</div>' +
+    '<div class="sub">' + esc(bid.kind) + ' · ' + esc(bid.note) + ' · ref ' + short(bid.id) + '</div>' +
+    '<div class="actions"><button class="secondary" onclick="openTechnician(\'' + bid.technician_id + '\',true,\'' + bid.request_id + '\')">View profile</button>' + actions + '</div></div>';
+}
+function detailView(){
+  const request = state.requests.find(r => r.id === state.detail);
+  if(!request) return '<div class="empty">Loading…</div>';
+  const inspections = state.inspections.filter(i => i.request_id === request.id);
+  const offers = state.bids.filter(b => b.request_id === request.id);
+  const messageButton = state.user.role === 'technician'
+    ? '<button onclick="messageHomeowner(\'' + request.id + '\')">Message homeowner</button>' : '';
+  const manage = ownsRequest(request)
+    ? (canEditRequest(request) ? '<button class="secondary" onclick="startEditRequest(\'' + request.id + '\')">Edit post</button>' : '') +
+      (canDeleteRequest(request) ? '<button class="danger" onclick="deleteRequest(\'' + request.id + '\')">Delete post</button>' : '')
+    : '';
+  let html = '<div class="actions"><button class="secondary" onclick="closeDetail()">← Back</button>' + messageButton + manage + '</div>' +
+    '<div class="card">' +
+    postAuthorHtml(request.homeowner_id, request.homeowner_name || 'Homeowner', request.homeowner_avatar_url || '', request.id) +
+    (request.description ? '<div class="post-description">' + esc(request.description) + '</div>' : '') +
+    '<div class="row"><div class="sub">' + esc(request.category) + ' · ' + esc(request.address) + ' · ref ' + short(request.id) + '</div>' + badge(request.status) + '</div>' +
+    '<div class="sub">Budget ' + peso(request.budget_min) + ' – ' + peso(request.budget_max) + '</div>' +
+    requestMediaHtml(request, 320) + '</div>' +
+    '<h3>Offers (' + offers.length + ')</h3>' + (offers.length ? offers.map(bid => bidCard(bid, request)).join('') : '<div class="empty">No offers yet.</div>');
+  inspections.forEach(inspection => {
+    html += '<div class="card"><div class="row"><div class="title">Inspection · ' + esc(inspection.status) + '</div>' + badge(inspection.status) + '</div>' +
+      '<div class="sub">' + esc(inspection.notes) + (inspection.final_amount ? ' · Final ' + peso(inspection.final_amount) : '') + '</div>';
+    if(state.user.role === 'technician' && inspection.technician_id === state.user.id && inspection.status === 'scheduled'){
+      html += state.form && state.form.inspection === inspection.id
+        ? '<label>Final amount</label><input id="i_amount"><label>What was wrong?</label><textarea id="i_notes"></textarea><div class="actions"><button onclick="completeInspection(\'' + inspection.id + '\')">Send final quote</button><button class="secondary" onclick="showForm(null)">Cancel</button></div>'
+        : '<div class="actions"><button class="secondary" onclick="showForm({inspection:\'' + inspection.id + '\'})">Submit final quote</button></div>';
+    }
+    html += '</div>';
+  });
+  html += '<h3>Comments (' + state.requestComments.length + ')</h3>';
+  if(!state.requestComments.length) html += '<div class="empty">No comments yet.</div>';
+  else html += state.requestComments.map(comment => commentCard(comment, request)).join('');
+  if(state.user.role === 'technician'){
+    html += '<div class="card"><label>Add a comment for the homeowner</label><textarea id="comment_body" placeholder="What could be wrong? Give the homeowner a heads-up."></textarea>' +
+      '<div class="actions"><button onclick="postComment(\'' + request.id + '\')">Post comment</button></div></div>';
+  }
+  return html;
+}
+function commentCard(comment, request){
+  const nearby = nearBadge(comment.address, request ? request.address : '');
+  return '<div class="comment-card"><div class="comment-head">' +
+    '<div>' + profileLink(comment.technician_id, comment.name, comment.avatar_url || '', '', comment.request_id) +
+    '<div class="rating">★ ' + esc(Number(comment.rating).toFixed(1)) + ' · ' + esc(comment.completed_jobs) + ' jobs · ' + esc(comment.verification_status) + ' ' + nearby + '</div>' +
+    '<div class="sub">' + esc(comment.address || 'Area not set') + '</div></div></div>' +
+    '<div class="sub">' + esc(comment.body) + '</div>' +
+    '<div class="sub">' + esc(String(comment.created_at).slice(0,16).replace('T',' ')) + '</div></div>';
+}
+function jobsView(){
+  if(!state.jobs.length) return '<div class="empty">No jobs yet.</div>';
+  return state.jobs.map(job => {
+    const tech = state.user.role === 'technician';
+    let actions = '';
+    if(tech && job.status === 'assigned') actions = '<button onclick="jobStatus(\'' + job.id + '\',\'in_progress\')">Start work</button>';
+    if(tech && job.status === 'in_progress') actions = '<button onclick="jobStatus(\'' + job.id + '\',\'completed\')">Mark completed</button>';
+    if(!tech && job.status === 'completed'){
+      actions = state.form && state.form.review === job.id
+        ? '<label>Optional note</label><textarea id="r_comment" placeholder="Tell us how it went"></textarea><div class="actions"><button class="good" onclick="rateJob(\'' + job.id + '\',\'good\')">Good performance</button><button class="danger" onclick="rateJob(\'' + job.id + '\',\'poor\')">Poor performance</button></div>'
+        : '<button onclick="showForm({review:\'' + job.id + '\'})">Rate technician</button>';
+    }
+    if(job.status === 'assigned' || job.status === 'in_progress') actions += ' <button class="danger" onclick="jobStatus(\'' + job.id + '\',\'cancelled\')">Cancel</button>';
+    return '<div class="card"><div class="row"><div class="title">' + esc(job.title || 'Job ' + short(job.id)) + '</div>' + badge(job.status) + '</div>' +
+      '<div class="sub">' + esc(job.address) + ' · with ' + esc(job.other_party) + ' · <span class="amount">' + peso(job.amount) + '</span> · ref ' + short(job.id) + '</div>' +
+      (state.user.role === 'homeowner' && job.status === 'assigned' ? '<div class="rate-note">Need to discuss the work? Open the Chat tab to message the technician.</div>' : '') +
+      '<div class="actions">' + actions + '</div></div>';
+  }).join('');
+}
+function chatView(){
+  const convs = state.chat.conversations;
+  const list = convs.length ? convs.map(c => {
+    const sentByMe = c.sender_id === state.user.id;
+    const withId = sentByMe ? c.receiver_id : c.sender_id;
+    const name = sentByMe ? c.receiver_name : c.sender_name;
+    const avatar = sentByMe ? c.receiver_avatar_url : c.sender_avatar_url;
+    const preview = String(c.body || '').replace(/\s+/g,' ').trim();
+    const jump = 'openChat(\'' + c.request_id + '\',\'' + withId + '\')';
+    return '<div class="contact ' + (c.request_id === state.chat.requestId ? 'active' : '') + '" role="button" tabindex="0" onclick="' + jump + '" onkeydown="if(event.key===\'Enter\')' + jump + '">' +
+      chatAvatarButton(withId,name,avatar,c.request_id) +
+      '<div class="contact-body"><div class="contact-line"><strong>' + esc(name || 'User') + '</strong>' +
+      (c.unread ? '<span class="unread">' + c.unread + '</span>' : '') + '</div>' +
+      '<div class="sub">' + esc(c.request_title || 'Conversation') + '</div>' +
+      '<div class="sub">' + (sentByMe ? 'You: ' : '') + esc(preview.slice(0,64)) + '</div></div>' +
+      '<span class="sub">' + esc(shortTime(c.created_at)) + '</span></div>';
+  }).join('') : '<div class="empty" style="padding:20px">No conversations yet. Place an offer or open a request to message the other party.</div>';
+
+  const active = convs.find(c => c.request_id === state.chat.requestId);
+  const sentByMe = active ? active.sender_id === state.user.id : false;
+  const withId = active ? (sentByMe ? active.receiver_id : active.sender_id) : state.chat.withId;
+  const name = active
+    ? (sentByMe ? active.receiver_name : active.sender_name)
+    : (state.user.role === 'technician' ? 'Homeowner' : 'Technician');
+  const avatar = active ? (sentByMe ? active.receiver_avatar_url : active.sender_avatar_url) : '';
+  let lastDay = '';
+  let lastSender = '';
+  const bubbles = state.chat.messages.map(m => {
+    const mine = m.sender_id === state.user.id;
+    const day = dayLabel(m.created_at);
+    let html = '';
+    if(day !== lastDay){ html += '<div class="day-sep"><span>' + esc(day) + '</span></div>'; lastDay = day; lastSender = ''; }
+    const spacer = '<span class="avatar-spacer"></span>';
+    const who = !mine && m.sender_id !== lastSender ? chatAvatarButton(m.sender_id,m.sender_name,m.sender_avatar_url,state.chat.requestId) : spacer;
+    html += '<div class="msg-row ' + (mine ? 'me' : '') + '">' + (mine ? spacer : who) +
+      '<div class="bubble ' + (mine ? 'me' : '') + '">' + esc(m.body) +
+      '<div class="meta">' + esc(shortTime(m.created_at)) + (mine && m.is_read ? ' · Seen' : '') + '</div></div></div>';
+    lastSender = m.sender_id;
+    return html;
+  }).join('');
+  const draft = state.chat.requestId ? (state.chat.drafts[state.chat.requestId] || '') : '';
+  const thread = state.chat.requestId
+    ? '<div class="card chat-thread"><div class="thread-head">' + profileLink(withId,name,avatar,active ? active.request_title : '',state.chat.requestId) + '<div class="sub">Ref ' + short(state.chat.requestId) + '</div></div>' +
+      '<div class="thread-body">' + (bubbles || '<div class="empty">Say hello to start the conversation.</div>') + '</div>' +
+      '<div class="thread-foot"><textarea id="chat_input" rows="2" maxlength="50000" aria-label="Message" placeholder="Message ' + esc(name || 'the other party') + '..." oninput="state.chat.drafts[state.chat.requestId]=this.value;autoGrow(this)" onkeydown="if(event.key===\'Enter\' && !event.shiftKey){event.preventDefault();sendMessage()}">' + esc(draft) + '</textarea>' +
+      '<button type="button" onclick="sendMessage()">Send</button><div class="composer-hint">Enter to send · Shift+Enter for a new line · 50,000 characters max</div></div></div>'
+    : '<div class="card"><div class="empty">Choose a conversation to read and reply.</div></div>';
+
+  return '<div class="chat-grid"><div class="card chat-list"><div class="title" style="padding:6px 10px">Conversations</div>' + list + '</div>' + thread + '</div>';
+}
+function alertsView(){
+  if(!state.notes.length) return '<div class="empty">No notifications yet.</div>';
+  return state.notes.map(n => '<div class="card"><div class="row"><div class="title">' + esc(n.title) + '</div><span class="badge">' + esc(n.delivered_via) + '</span></div>' +
+    '<div class="sub">' + esc(n.body) + '</div><div class="sub">' + esc(String(n.created_at).slice(0,16).replace('T',' ')) + '</div></div>').join('');
+}
+function smsToolsHtml(){
+  return '<div class="rate-note"><div class="title" style="font-size:14px">SMS fallback simulator</div>' +
+    '<div class="sub">When data drops, updates go by SMS. Reply with the same plain commands a technician would text.</div>' +
+    '<label>Command</label><input id="sms_command" placeholder="BID ' + short(state.requests[0] ? state.requests[0].id : 'a1b2c3d4') + ' 1500 fixed rate">' +
+    '<div class="actions"><button onclick="sendSmsCommand()">Send to webhook</button></div>' +
+    '<div class="sub">Try: HELP · BID &lt;ref&gt; &lt;amount&gt; · INSPECT &lt;ref&gt; &lt;fee&gt; · ACCEPT &lt;bid ref&gt; · STATUS &lt;ref&gt; · JOBS · AVAILABLE</div>' +
+    (state.smsResult ? '<div class="smsbox" style="margin-top:13px">' + esc(state.smsResult) + '</div>' : '') + '</div>';
+}
+function viewPhoto(url, own){
+  if(!url) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'photo-viewer';
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'viewer-close'; close.setAttribute('aria-label','Close photo'); close.textContent = '×';
+  close.onclick = () => overlay.remove();
+  overlay.onclick = event => { if(event.target === overlay) overlay.remove(); };
+  overlay.append(close);
+  if(own){
+    const menu = document.createElement('details');
+    menu.className = 'viewer-menu';
+    const summary = document.createElement('summary');
+    summary.setAttribute('aria-label','Photo options'); summary.setAttribute('title','Photo options'); summary.textContent = '⋯';
+    const list = document.createElement('div');
+    list.className = 'viewer-menu-list';
+    const change = document.createElement('button');
+    change.type = 'button'; change.textContent = 'Change photo';
+    change.onclick = () => { overlay.remove(); choosePhoto(); };
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.textContent = 'Remove photo';
+    remove.onclick = () => { overlay.remove(); removeAvatar(); };
+    list.append(change, remove);
+    menu.append(summary, list);
+    overlay.append(menu);
+  }
+  const image = document.createElement('img');
+  image.src = url; image.alt = 'Profile picture';
+  overlay.append(image);
+  document.body.appendChild(overlay);
+}
+function choosePhoto(){
+  const input = document.getElementById('p_photo');
+  if(input) input.click();
+}
+function onAvatarPicked(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file) return;
+  if(file.size > 8000000){ state.toast = 'Picture must be smaller than 8 MB'; render(); return; }
+  const reader = new FileReader();
+  reader.onload = () => showPhotoChoice(String(reader.result || ''));
+  reader.readAsDataURL(file);
+}
+function showPhotoChoice(dataUrl){
+  document.querySelectorAll('.photo-dialog').forEach(node => node.remove());
+  const hasPhoto = !!(state.user.avatar_url || state.pendingAvatar);
+  const overlay = document.createElement('div');
+  overlay.className = 'photo-dialog';
+  overlay.innerHTML = '<div class="photo-dialog-card"><div class="title">Profile picture</div>' +
+    '<div class="sub">Use this photo as your profile picture?</div>' +
+    '<img alt="Selected profile picture">' +
+    '<div class="photo-dialog-actions"><button type="button" class="secondary">Cancel</button>' +
+    '<button type="button">' + (hasPhoto ? 'Replace picture' : 'Save picture') + '</button></div></div>';
+  overlay.querySelector('img').src = dataUrl;
+  overlay.querySelector('.secondary').onclick = () => overlay.remove();
+  overlay.querySelector('.photo-dialog-actions button:not(.secondary)').onclick = async () => {
+    await saveAvatar(dataUrl);
+    overlay.remove();
+  };
+  overlay.onclick = event => { if(event.target === overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+}
+async function saveAvatar(dataUrl){
+  try{
+    const updated = await api('me/profile','PUT',{avatar_data_url:dataUrl});
+    state.user = updated;
+    if(updated.technician) state.profile = updated.technician;
+    state.pendingAvatar = '';
+    state.toast = 'Profile picture saved.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function saveSkillsAvailability(){
+  if(state.user.role !== 'technician') return;
+  const skillsInput = document.getElementById('p_skills');
+  const availableInput = document.getElementById('p_available');
+  if(!skillsInput || !availableInput) return;
+  try{
+    const updated = await api('me/profile','PUT',{
+      skills: skillsInput.value.split(',').map(s => s.trim()).filter(Boolean),
+      is_available: availableInput.checked,
+    });
+    state.user = updated;
+    if(updated.technician) state.profile = updated.technician;
+    state.toast = 'Work details updated.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function removeAvatar(){
+  try{
+    state.user = await api('me/profile','PUT',{avatar_url:''});
+    state.pendingAvatar = '';
+    state.toast = 'Profile photo removed.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function changePassword(){
+  const nextField = document.getElementById('pw_new');
+  if(!nextField) return;
+  const next = nextField.value;
+  const confirm = document.getElementById('pw_confirm').value;
+  const currentField = document.getElementById('pw_current');
+  if(next.length < 8){ state.toast = 'Password must be at least 8 characters.'; render(); return; }
+  if(next !== confirm){ state.toast = 'New passwords do not match.'; render(); return; }
+  const body = {new_password: next};
+  if(currentField) body.current_password = currentField.value;
+  try{
+    await api('me/password','PUT',body);
+    state.toast = 'Password updated.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+async function saveSmsSettings(){
+  const toggle = document.getElementById('s_sms_enabled');
+  if(!toggle) return;
+  const body = {
+    sms_enabled: toggle.checked,
+    sms_number: document.getElementById('s_sms_number').value.trim(),
+    sms_gateway: document.getElementById('s_sms_gateway').value.trim(),
+  };
+  try{
+    state.user = await api('me/profile','PUT',body);
+    state.toast = 'SMS settings saved.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+function smsSettingsHtml(user){
+  return '<div class="sub">Used when the device is offline or a notification needs an SMS fallback.</div>' +
+    '<label class="switch-line"><input id="s_sms_enabled" type="checkbox" ' + (user.sms_enabled === false ? '' : 'checked') + '> Send SMS notifications</label>' +
+    '<div class="grid"><div><label>SMS number</label><input id="s_sms_number" value="' + esc(user.sms_number || user.phone) + '" placeholder="Defaults to your account number"></div>' +
+    '<div><label>SMS gateway number</label><input id="s_sms_gateway" value="' + esc(user.sms_gateway || '') + '" placeholder="Gateway used for offline commands"></div></div>' +
+    '<div class="actions"><button onclick="saveSmsSettings()">Save SMS settings</button></div>' + smsToolsHtml();
+}
+function settingsEditHtml(user){
+  const address = user.address || (state.profile && state.profile.address) || '';
+  return '<div style="margin:12px 0">' +
+    '<label>Name</label><input id="set_name" value="' + esc(user.name) + '">' +
+    '<label>Contact number</label><input id="set_phone" value="' + esc(user.phone) + '">' +
+    '<label>Address / area</label><input id="set_address" value="' + esc(address) + '">' +
+    '<div class="actions"><button onclick="saveSettingsDetails()">Save details</button></div></div>';
+}
+function toggleSettings(){
+  state.settingsOpen = !state.settingsOpen;
+  render();
+}
+function settingsBodyHtml(user){
+  return '<div class="sub">Edit your name, contact number and address, plus offline and SMS options.</div>' +
+    settingsEditHtml(user) +
+    '<label class="switch-line"><input id="offline_toggle" type="checkbox" ' + (state.offline ? 'checked' : '') + ' onchange="toggleOffline()"> Offline mode</label>' +
+    '<div class="sub">Actions are saved locally and converted to SMS commands until you sync.</div>' +
+    '<div class="actions"><button class="secondary icon-btn" onclick="toggleTheme()" title="' + themeLabel() + '" aria-label="' + themeLabel() + '">' + themeIcon() + '</button>' +
+    '<button class="secondary" onclick="sync()">Sync (' + state.queue.length + ')</button></div>' +
+    '<div class="sub" style="margin-top:14px">SMS fallback settings.</div>' + smsSettingsHtml(user);
+}
+async function saveSettingsDetails(){
+  const name = document.getElementById('set_name').value.trim();
+  const phone = document.getElementById('set_phone').value.trim();
+  const address = document.getElementById('set_address').value.trim();
+  if(!name){ state.toast = 'Name is required.'; render(); return; }
+  if(!phone){ state.toast = 'Contact number is required.'; render(); return; }
+  try{
+    state.user = await api('me/profile','PUT',{name, phone, address});
+    if(state.user.technician) state.profile = state.user.technician;
+    state.toast = 'Account details updated.';
+    await load();
+  }catch(error){ state.toast = error.message; render(); }
+}
+function toggleSecurity(){ state.securityOpen = !state.securityOpen; render(); }
+function profileStatus(){
+  if(state.user.role === 'technician'){
+    const available = !state.profile || state.profile.is_available !== false;
+    return {label: available ? 'Available for work' : 'Currently unavailable', cls: available ? 'open' : 'warn'};
+  }
+  return {label: 'Homeowner account · Active', cls: 'open'};
+}
+function securityBodyHtml(user){
+  return '<div class="sub">Password used to sign in.</div>' +
+    (user.has_password ? '<label>Current password</label>' + pwInput('pw_current', '', '') : '') +
+    '<label>New password</label>' + pwInput('pw_new', '', 'At least 8 characters') +
+    '<label>Confirm new password</label>' + pwInput('pw_confirm', '', '') +
+    '<div class="actions"><button onclick="changePassword()">' + (user.has_password ? 'Change password' : 'Set password') + '</button></div>';
+}
+function profileView(){
+  const user = state.user;
+  const tech = user.role === 'technician';
+  const profile = state.profile || {};
+  const address = user.address || profile.address || '';
+  const avatar = '<div class="avatar-menu-wrap">' +
+    avatarHtml({name:user.name,avatar_url:user.avatar_url}, true, true, true) +
+    '<details class="avatar-menu"><summary aria-label="Profile photo options" title="Profile photo options">⋯</summary>' +
+    '<div class="avatar-menu-list"><button type="button" onclick="choosePhoto()">Change photo</button>' +
+    (user.avatar_url ? '<button type="button" onclick="removeAvatar()">Remove photo</button>' : '') +
+    '</div></details></div>';
+  const status = profileStatus();
+  const verification = tech && profile.verification_status
+    ? '<div class="sub">Verification: ' + esc(profile.verification_status) + '</div>' : '';
+  return '<div class="card"><div class="title">Your profile</div>' +
+    '<div class="profile-head">' + avatar + '<div>' +
+    '<div class="profile-name">' + esc(user.name) + '</div>' +
+    '<div class="profile-address">' + esc(address || 'Address not set') + '</div>' +
+    '<span class="badge ' + status.cls + '">' + esc(status.label) + '</span>' + verification + '</div></div>' +
+    '<div class="hint">Tap the picture to view it full size. Use the ⋯ menu to change or remove your photo. JPEG, PNG, WebP or GIF up to 8 MB.</div>' +
+    '<input id="p_photo" type="file" accept="image/*" onchange="onAvatarPicked(this)" hidden>' +
+    (tech
+      ? '<div class="grid" style="margin-top:10px"><div><label>Skills (comma separated)</label><input id="p_skills" value="' + esc(skillsText(profile.skills)) + '" onblur="saveSkillsAvailability()"></div></div>' +
+        '<label class="switch-line"><input id="p_available" type="checkbox" ' + (profile.is_available === false ? '' : 'checked') + ' onchange="saveSkillsAvailability()"> Available for work</label>'
+      : '') +
+    '</div>' +
+    '<div class="card"><button type="button" class="section-toggle" onclick="toggleSettings()" aria-expanded="' + state.settingsOpen + '"><span class="title">Settings</span><span class="sub">' + (state.settingsOpen ? 'Hide settings' : 'Open settings') + '</span></button>' +
+    (state.settingsOpen ? settingsBodyHtml(user) : '') + '</div>' +
+    '<div class="card"><button type="button" class="section-toggle" onclick="toggleSecurity()" aria-expanded="' + state.securityOpen + '"><span class="title">Security</span><span class="sub">' + (state.securityOpen ? 'Hide security' : 'Open security') + '</span></button>' +
+    (state.securityOpen ? securityBodyHtml(user) : '') + '</div>' +
+    '<div class="card"><button class="danger" onclick="logout()">Log out</button></div>';
+}
+function content(){
+  if(state.techProfileId) return technicianProfileView();
+  if(state.detail) return detailView();
+  if(state.tab === 'chat') return chatView();
+  if(state.tab === 'tech') return techView();
+  if(state.tab === 'home'){
+    const tech = state.user.role === 'technician';
+    let html = !tech && state.form === 'new' ? newRequestForm() : '';
+    if(!tech && state.form && state.form.edit){
+      const editable = state.requests.find(r => r.id === state.form.edit);
+      if(editable) html += requestForm(editable);
+    }
+    if(!tech) html += '<div class="actions"><button onclick="showForm(\'new\')">+ Post a repair request</button></div>';
+    if(state.form && state.form.bid) html += bidForm(state.form.bid);
+    return html + (state.requests.length ? state.requests.map(r => requestCard(r, tech)).join('') : '<div class="empty">No requests available.</div>');
+  }
+  if(state.tab === 'offers'){
+    if(!state.bids.length) return '<div class="empty">You have not placed any offers yet.</div>';
+    return state.bids.map(bid => {
+      const req = state.requests.find(r => r.id === bid.request_id);
+      return '<div class="card"><div class="row"><div class="title">' + esc(req ? req.title : 'Request ' + short(bid.request_id)) + '</div>' + badge(bid.status) + '</div>' +
+        '<div class="sub"><span class="amount">' + peso(bid.amount) + '</span> · ' + esc(bid.kind) + ' · ' + esc(bid.note) + '</div></div>';
+    }).join('');
+  }
+  if(state.tab === 'jobs') return jobsView();
+  if(state.tab === 'alerts') return alertsView();
+  return profileView();
+}
+function render(){
+  if(!state.token || !state.user){ root.innerHTML = loginView(); return; }
+  const oldThread = document.querySelector('.thread-body');
+  const scroll = oldThread
+    ? {top: oldThread.scrollTop, stick: state.chat.forceScroll || oldThread.scrollHeight - oldThread.scrollTop - oldThread.clientHeight < 120}
+    : {top: 0, stick: true};
+  root.innerHTML = header() + tabs() + '<main>' + banner() + content() + '</main>';
+  document.querySelectorAll('textarea.auto-grow').forEach(autoGrow);
+  const input = document.getElementById('chat_input');
+  if(input){
+    input.value = state.chat.requestId ? (state.chat.drafts[state.chat.requestId] || '') : '';
+    autoGrow(input);
+  }
+  const thread = document.querySelector('.thread-body');
+  if(thread){
+    const target = scroll.stick ? thread.scrollHeight : scroll.top;
+    thread.scrollTop = target;
+    setTimeout(() => { thread.scrollTop = target; }, 0);
+  }
+  state.chat.forceScroll = false;
+}
+document.addEventListener('click', event => {
+  if(event.target && !event.target.closest('.header-search')) hideSearchHistory();
+});
+if(state.token) load(); else render();
+</script>
+</body>
+</html>

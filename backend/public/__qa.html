@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>QA bootstrap</title></head>
+<body>
+<script>
+(async () => {
+  const phone = '9990000001';
+  const password = 'qa-password-123';
+  let res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone, password }),
+  });
+  if (!res.ok) {
+    res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, password, name: 'QA Home', role: 'homeowner' }),
+    });
+  }
+  const auth = await res.json();
+  localStorage.setItem('tm_token', auth.token || '');
+  location.replace('/');
+})();
+</script>
+</body>
+</html>
