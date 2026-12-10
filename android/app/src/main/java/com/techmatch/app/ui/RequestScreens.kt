@@ -630,7 +630,12 @@ fun ProfileScreen(
                     onClick = avatar.takeIf { it.isNotBlank() }?.let { { showPhoto = true } },
                 )
                 Spacer(Modifier.padding(start = 12.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "${address.ifBlank { "Area not set" }}${if (nearby.isNotBlank()) "  |  $nearby" else ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    )
                     Text(
                         if (isTechnician) tech?.verification_status.orEmpty().ifBlank { "Technician" } else "Homeowner",
                         fontWeight = FontWeight.Bold,
@@ -646,19 +651,14 @@ fun ProfileScreen(
                         )
                     }
                 }
-                Spacer(Modifier.weight(1f))
                 if (canChat) {
                     IconButton(onClick = { onOpenChat(requestId, profileId) }) {
                         Icon(Icons.Default.Email, contentDescription = "Message $name")
                     }
                 }
             }
-            Spacer8()
-            Text(
-                "${address.ifBlank { "Area not set" }}${if (nearby.isNotBlank()) "  |  $nearby" else ""}",
-                style = MaterialTheme.typography.bodySmall,
-            )
             if (isTechnician) {
+                Spacer8()
                 Text(
                     "Skills: ${tech?.skills.orEmpty().joinToString(", ").ifBlank { "None listed" }}",
                     style = MaterialTheme.typography.bodySmall,

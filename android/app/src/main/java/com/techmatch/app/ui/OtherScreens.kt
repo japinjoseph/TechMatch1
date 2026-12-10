@@ -138,23 +138,26 @@ fun ReviewDialog(onClose: () -> Unit, onSubmit: (String, String) -> Unit) {
 }
 
 @Composable
-fun AlertsScreen(state: AppState, viewModel: MainViewModel) {
+fun AlertsScreen(state: AppState, viewModel: MainViewModel, onOpenRequest: (String) -> Unit) {
     if (state.notifications.isEmpty()) {
-        EmptyText("No notifications yet.")
+        EmptyText("No notifications yet. Bid updates and job alerts will appear here.")
         return
     }
     LazyColumn {
         items(state.notifications, key = { it.id }) { note ->
-            NotificationCard(note, onRead = { viewModel.markRead(note.id) })
+            NotificationCard(note, onOpen = {
+                viewModel.markRead(note.id)
+                if (note.request_id.isNotBlank()) onOpenRequest(note.request_id)
+            })
         }
     }
 }
 
 @Composable
-fun NotificationCard(note: NotificationRow, onRead: () -> Unit) {
+fun NotificationCard(note: NotificationRow, onOpen: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
-            .clickable { onRead() },
+            .clickable { onOpen() },
         colors = CardDefaults.cardColors(
             containerColor = if (note.is_read) MaterialTheme.colorScheme.surface
             else MaterialTheme.colorScheme.primaryContainer,
@@ -162,11 +165,29 @@ fun NotificationCard(note: NotificationRow, onRead: () -> Unit) {
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(note.title, fontWeight = FontWeight.Bold)
-                Text(note.delivered_via.uppercase(), style = MaterialTheme.typography.labelSmall)
+                Text(note.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                if (note.type.isNotBlank()) StatusChip(note.type)
             }
+            Spacer8()
             Text(note.body, style = MaterialTheme.typography.bodyMedium)
-            Text(note.created_at.take(16), style = MaterialTheme.typography.labelSmall)
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    note.created_at.take(16).replace("T", " "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.weight(1f),
+                )
+                if (note.request_id.isNotBlank()) {
+                    Text(
+                        "View request ›",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
         }
     }
 }
@@ -177,6 +198,7 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
     val user = state.user
     val tech = state.technician
     var name by remember(user?.name) { mutableStateOf(user?.name ?: "") }
+    var phone by remember(user?.phone) { mutableStateOf(user?.phone ?: "") }
     var smsEnabled by remember(user?.sms_enabled) { mutableStateOf(user?.sms_enabled ?: true) }
     var smsNumber by remember(user?.sms_number) {
         mutableStateOf(user?.sms_number.orEmpty().ifBlank { user?.phone.orEmpty() })
@@ -211,14 +233,13 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
     }
 
     LaunchedEffect(user?.id) { autoSaveReady = true }
-    LaunchedEffect(name, address, skills, available, autoSaveReady) {
-        if (!autoSaveReady || user == null || name.isBlank()) return@LaunchedEffect
+    LaunchedEffect(skills, available, autoSaveReady) {
+        if (!autoSaveReady || tech == null || user == null) return@LaunchedEffect
         delay(700)
         viewModel.saveProfileDetails(
-            name = name.trim(),
-            address = address.trim(),
-            skills = if (tech != null) skills.split(",").map { it.trim() }.filter { it.isNotBlank() } else null,
-            available = if (tech != null) available else null,
+            name = user.name,
+            skills = skills.split(",").map { it.trim() }.filter { it.isNotBlank() },
+            available = available,
             silent = true,
         )
     }
@@ -266,20 +287,64 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
                         }
                     }
                 }
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(name.ifBlank { "Your name" }, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
                     Text(
-                        "${user?.role.orEmpty()} · ${user?.phone.orEmpty()}",
-                        style = MaterialTheme.typography.labelSmall,
+                        name.ifBlank { "Your name" },
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        address.ifBlank { "Area not set" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    )
+                    Text(
+                        when {
+                            tech != null ->
+                                if (available) "Technician · Available for work" else "Technician · Currently offline"
+                            user?.role == "technician" -> "Technician"
+                            else -> "Homeowner"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium,
                     )
                 }
             }
             Spacer8()
+            Text(
+                "Tap the picture to view it. Use the ⋯ menu to change or remove it. JPEG, PNG, WebP or GIF up to 8 MB.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            if (tech != null) {
+                Spacer8()
+                OutlinedTextField(
+                    value = skills,
+                    onValueChange = { skills = it },
+                    label = { Text("Skills (comma separated)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer8()
+                Button(onClick = { available = !available }) {
+                    Text(if (available) "Available for work" else "Currently offline")
+                }
+            }
+        }
+
+        CollapsibleSection("Account details") {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Display name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = phone,
+                onValueChange = { phone = it },
+                label = { Text("Mobile number") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -295,40 +360,33 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
-            Text(
-                "Tap the picture to view it. Use the ⋯ menu to change or remove it. JPEG, PNG, WebP or GIF up to 8 MB.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            if (tech != null) {
-                Spacer8()
-                OutlinedTextField(
-                    value = skills,
-                    onValueChange = { skills = it },
-                    label = { Text("Skills (comma separated)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Button(onClick = { available = !available }) {
-                    Text(if (available) "Available for work" else "Currently offline")
-                }
+            Spacer8()
+            PrimaryButton("Save account details") {
+                viewModel.saveAccountDetails(name, phone, address)
             }
-            Text(
-                "Changes to your name, area and work details save automatically.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
         }
 
-        SectionCard("Appearance") {
-            IconButton(onClick = { viewModel.toggleDarkMode() }) {
+        CollapsibleSection("Appearance") {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Icon(
                     if (state.darkMode) Icons.Default.Bedtime else Icons.Default.WbSunny,
-                    contentDescription = "Toggle theme",
+                    contentDescription = "Theme",
+                    modifier = Modifier.size(20.dp),
                 )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    if (state.darkMode) "Dark theme" else "Light theme",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(checked = state.darkMode, onCheckedChange = { viewModel.toggleDarkMode() })
             }
         }
 
-        SectionCard("Password") {
+        CollapsibleSection("Security") {
             Text(
                 if (user?.has_password == true) "Enter your current password to choose a new one."
                 else "Set a password to sign in without an SMS code.",
@@ -404,7 +462,7 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
             }
         }
 
-        SectionCard("SMS settings") {
+        CollapsibleSection("SMS notifications") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(checked = smsEnabled, onCheckedChange = { smsEnabled = it })
                 Spacer(Modifier.width(8.dp))
@@ -438,7 +496,7 @@ fun SettingsScreen(state: AppState, viewModel: MainViewModel) {
             }
         }
 
-        SectionCard("Offline queue") {
+        CollapsibleSection("Offline queue") {
             Text("${state.pendingCount} pending action(s)")
             PrimaryButton("Sync now") { viewModel.flush() }
         }

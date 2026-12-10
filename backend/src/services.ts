@@ -642,7 +642,11 @@ export async function createRequest(homeownerId: string, input: any) {
       tech.user_id,
       'New repair request nearby',
       `${created!.title} (${created!.category})`,
-      { type: 'request', smsText: `TechMatch: New ${created!.category} request - ${created!.title}. Open app to bid.` }
+      {
+        type: 'request',
+        requestId: created!.id,
+        smsText: `TechMatch: New ${created!.category} request - ${created!.title}. Open app to bid.`,
+      }
     );
   }
   return (await withRequestMedia(created))!;
@@ -795,7 +799,11 @@ export async function addRequestComment(requestId: string, technicianId: string,
       request.homeowner_id,
       'Technician commented on your request',
       `${body.slice(0, 120)}`,
-      { type: 'comment', smsText: `TechMatch: A technician commented on your request: ${body.slice(0, 100)}` }
+      {
+        type: 'comment',
+        requestId,
+        smsText: `TechMatch: A technician commented on your request: ${body.slice(0, 100)}`,
+      }
     );
   } catch (error) {
     console.error('[comment] notification failed:', error);
@@ -957,6 +965,7 @@ export async function placeBid(technicianId: string, input: any) {
     `₱${amount.toFixed(2)} - ${note || 'TechMatch bid'}`,
     {
       type: 'bid',
+      requestId: request.id,
       smsText: `TechMatch: ${kind === 'inspection' ? 'Inspection offer' : 'Bid'} ₱${amount.toFixed(2)} for "${request.title}". Reply ACCEPT ${bid.id}`,
     }
   );
@@ -1036,14 +1045,22 @@ export async function acceptBid(bidId: string, homeownerId: string) {
       result.bid.technician_id,
       'Inspection approved',
       `Homeowner approved your inspection for "${result.request.title}".`,
-      { type: 'inspection', smsText: `TechMatch: Inspection approved for "${result.request.title}".` }
+      {
+        type: 'inspection',
+        requestId: result.request.id,
+        smsText: `TechMatch: Inspection approved for "${result.request.title}".`,
+      }
     );
   } else {
     await notifyUser(
       result.bid.technician_id,
       'You got the job!',
       `"${result.request.title}" assigned to you. Amount ₱${Number(result.bid.amount).toFixed(2)}.`,
-      { type: 'job', smsText: `TechMatch: Job assigned "${result.request.title}" ₱${Number(result.bid.amount).toFixed(2)}.` }
+      {
+        type: 'job',
+        requestId: result.request.id,
+        smsText: `TechMatch: Job assigned "${result.request.title}" ₱${Number(result.bid.amount).toFixed(2)}.`,
+      }
     );
     emitToUser(result.bid.technician_id, 'job:created', result.job);
   }
@@ -1072,6 +1089,7 @@ export async function rejectBid(bidId: string, homeownerId: string) {
   if (!updated) throw new AppError(409, 'Bid cannot be rejected');
   await notifyUser(bid.technician_id, 'Bid rejected', `Your bid for "${request.title}" was not selected.`, {
     type: 'bid',
+    requestId: request.id,
     smsText: `TechMatch: Your bid for "${request.title}" was not selected.`,
   });
   return updated;
@@ -1177,6 +1195,7 @@ export async function completeInspection(
     `Inspection done. Final quote ₱${amount.toFixed(2)}.`,
     {
       type: 'bid',
+      requestId: outcome.requestId,
       smsText: `TechMatch: Inspection done. Final quote ₱${amount.toFixed(2)}. Reply ACCEPT ${outcome.bid.id}`,
     }
   );
@@ -1265,6 +1284,7 @@ export async function updateJobStatus(
   };
   await notifyUser(recipient, labels[target], `Job status: ${target}`, {
     type: 'job',
+    requestId: job.request_id,
     smsText: `TechMatch: ${labels[target]} for job ${job.id}.`,
   });
   emitToRequest(job.request_id, 'job:updated', updated);
@@ -1303,6 +1323,7 @@ export async function createReview(reviewerId: string, input: any) {
   const label = sentiment === 'good' ? 'Good performance' : sentiment === 'poor' ? 'Poor performance' : `${rating} star`;
   await notifyUser(job.technician_id, 'New review', `${label} from a homeowner.`, {
     type: 'review',
+    requestId: job.request_id,
     smsText: `TechMatch: You received a ${label.toLowerCase()} review.`,
   });
   return review;
@@ -1468,6 +1489,7 @@ export async function sendMessage(senderId: string, input: any) {
   emitToUser(senderId, 'message:new', enriched);
   await notifyUser(receiverId, `Message about ${request.title}`, body, {
     type: 'chat',
+    requestId: request.id,
     smsText: `TechMatch message from ${sender?.name || 'a user'}: ${body.slice(0, 140)}`,
   });
   return enriched;

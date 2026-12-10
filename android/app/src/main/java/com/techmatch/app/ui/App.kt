@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,16 @@ fun TechMatchApp(viewModel: MainViewModel) {
     TechMatchTheme(darkMode = state.darkMode) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val nav = rememberNavController()
+            LaunchedEffect(state.token) {
+                val current = nav.currentBackStackEntry?.destination?.route
+                if (state.token.isBlank()) {
+                    if (current != null && current != "login") {
+                        nav.navigate("login") { popUpTo(0) { inclusive = true } }
+                    }
+                } else if (current == "login") {
+                    nav.navigate("main") { popUpTo(0) { inclusive = true } }
+                }
+            }
             NavHost(
                 navController = nav,
                 startDestination = if (state.token.isBlank()) "login" else "main",
@@ -191,7 +202,11 @@ fun MainShell(
                 )
                 "My Offers" -> MyBidsScreen(state)
                 "Jobs" -> JobsScreen(state, viewModel)
-                "Alerts" -> AlertsScreen(state, viewModel)
+                "Alerts" -> AlertsScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onOpenRequest = { id -> nav.navigate("request/$id") },
+                )
                 "Settings" -> SettingsScreen(state, viewModel)
             }
         }

@@ -6,6 +6,7 @@ import { newId } from './utils';
 
 type NotifyOptions = {
   type?: string;
+  requestId?: string;
   smsText?: string;
   forceSms?: boolean;
 };
@@ -17,9 +18,9 @@ export async function notifyUser(
   options: NotifyOptions = {}
 ) {
   const inserted = await one<any>(
-    `INSERT INTO notifications(id, user_id, title, body, type)
-     VALUES($1,$2,$3,$4,$5) RETURNING *`,
-    [newId(), userId, title, body, options.type || 'info']
+    `INSERT INTO notifications(id, user_id, request_id, title, body, type)
+     VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
+    [newId(), userId, options.requestId || null, title, body, options.type || 'info']
   );
 
   emitToUser(userId, 'notification', inserted);

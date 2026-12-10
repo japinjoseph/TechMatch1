@@ -12,6 +12,8 @@ import android.widget.MediaController
 import android.widget.VideoView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,13 +48,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -223,6 +230,46 @@ fun SectionCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
+fun CollapsibleSection(
+    title: String,
+    initiallyExpanded: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    if (expanded) "Hide" else "Open",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (expanded) {
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                ) {
+                    content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun Spacer4() {
     androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 4.dp))
 }
@@ -337,6 +384,72 @@ fun PhotoImage(
             modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
             contentScale = contentScale,
         )
+    }
+}
+
+@Composable
+fun ZoomablePhoto(url: String, modifier: Modifier = Modifier) {
+    var picture by remember(url) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(url) {
+        picture = if (url.isBlank()) null else withContext(Dispatchers.IO) {
+            runCatching { URL(mediaUrl(url)).openStream().use { BitmapFactory.decodeStream(it) } }.getOrNull()
+        }
+    }
+    var scale by remember(url) { mutableFloatStateOf(1f) }
+    var offset by remember(url) { mutableStateOf(Offset.Zero) }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        val bitmap = picture
+        if (bitmap != null) {
+            Image(
+                bitmap.asImageBitmap(),
+                contentDescription = "Full size photo",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale,
+                        translationX = offset.x,
+                        translationY = offset.y,
+                    )
+                    .pointerInput(url) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val next = (scale * zoom).coerceIn(1f, 6f)
+                            scale = next
+                            offset = if (next > 1f) offset + pan else Offset.Zero
+                        }
+                    }
+                    .pointerInput(url) {
+                        detectTapGestures(
+                            onDoubleTap = {
+                                if (scale > 1f) {
+                                    scale = 1f
+                                    offset = Offset.Zero
+                                } else {
+                                    scale = 2.5f
+                                }
+                            },
+                        )
+                    },
+            )
+        }
+        if (scale > 1.01f) {
+            Surface(
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).clickable {
+                    scale = 1f
+                    offset = Offset.Zero
+                },
+                color = Color.Black.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(50),
+            ) {
+                Text(
+                    "Reset zoom",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
     }
 }
 
@@ -525,7 +638,8 @@ private fun MediaViewerDialog(items: List<MediaItem>, startIndex: Int, onClose: 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Media ${index + 1} of ${items.size}",
+                        "Media ${index + 1} of ${items.size}" +
+                            if (items[index] is MediaItem.Photo) " · pinch or double-tap to zoom" else "",
                         color = Color.White,
                         modifier = Modifier.weight(1f),
                     )
@@ -539,10 +653,9 @@ private fun MediaViewerDialog(items: List<MediaItem>, startIndex: Int, onClose: 
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (val item = items[index]) {
-                        is MediaItem.Photo -> PhotoImage(
+                        is MediaItem.Photo -> ZoomablePhoto(
                             item.url,
                             Modifier.fillMaxSize(),
-                            contentDescription = "Full size photo",
                         )
                         is MediaItem.Video -> VideoPlayer(item.url)
                     }

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Work
@@ -149,6 +150,7 @@ fun LoginScreen(state: AppState, viewModel: MainViewModel) {
     var phone by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var role by rememberSaveable { mutableStateOf("homeowner") }
+    var address by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var confirmation by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
@@ -227,6 +229,13 @@ fun LoginScreen(state: AppState, viewModel: MainViewModel) {
                                 Icons.Default.Phone,
                                 keyboardType = KeyboardType.Phone,
                             )
+                            Spacer(Modifier.height(12.dp))
+                            AuthField(
+                                address,
+                                { address = it },
+                                "Address / area (optional)",
+                                Icons.Default.Place,
+                            )
                             Spacer(Modifier.height(14.dp))
                             Text("I am a", style = MaterialTheme.typography.labelLarge)
                             Spacer(Modifier.height(6.dp))
@@ -268,7 +277,7 @@ fun LoginScreen(state: AppState, viewModel: MainViewModel) {
                                 onTogglePassword = { confirmationVisible = !confirmationVisible },
                                 imeAction = ImeAction.Done,
                                 onDone = {
-                                    viewModel.register(phone.trim(), name.trim(), role, password, confirmation)
+                                    viewModel.register(phone.trim(), name.trim(), role, password, confirmation, address.trim())
                                 },
                             )
                             Text(
@@ -278,7 +287,7 @@ fun LoginScreen(state: AppState, viewModel: MainViewModel) {
                             )
                             Spacer(Modifier.height(14.dp))
                             PrimaryAction("Create account") {
-                                viewModel.register(phone.trim(), name.trim(), role, password, confirmation)
+                                viewModel.register(phone.trim(), name.trim(), role, password, confirmation, address.trim())
                             }
                             TextButton(onClick = { mode = "signin" }, modifier = Modifier.fillMaxWidth()) {
                                 Text("Already have an account? Sign in")

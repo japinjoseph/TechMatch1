@@ -66,6 +66,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = Repo(api, db, prefs, sms)
     private val network = NetworkMonitor(app)
     private val realtime = Realtime(prefs)
+    private var pollingStarted = false
 
     private val _state = MutableStateFlow(
         AppState(
@@ -92,17 +93,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             watchRealtime()
             if (network.online.value) viewModelScope.launch { refresh() }
             startHeartbeat()
+            startPolling()
         }
     }
 
     private fun watchRealtime() {
         realtime.connect { event, _ ->
             viewModelScope.launch {
-                if (event == "notification" || event == "bid:new") {
-                    refresh()
+                if (event == "notification" || event == "bid:new" || event == "bid:accepted" ||
+                    event == "request:updated" || event == "job:created" || event == "job:updated"
+                ) {
+                    refresh(silent = true)
                 }
                 if (event == "message:new") {
-                    loadMessages()
+                    if (_state.value.chatRequestId.isBlank()) {
+                        refresh(silent = true)
+                    } else {
+                        loadMessages()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startPolling() {
+        if (pollingStarted) return
+        pollingStarted = true
+        viewModelScope.launch {
+            while (isActive) {
+                delay(20_000)
+                if (_state.value.online && prefs.token.isNotBlank() && !_state.value.loading) {
+                    runCatching { refresh(silent = true) }
                 }
             }
         }
@@ -151,18 +172,33 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(token = result.token, user = result.user) }
         watchRealtime()
         startHeartbeat()
+        startPolling()
         registerDevice("android-${result.user.id}")
         viewModelScope.launch { refresh() }
     }
 
-    fun register(phone: String, name: String, role: String, password: String, confirmation: String) {
+    fun register(
+        phone: String,
+        name: String,
+        role: String,
+        password: String,
+        confirmation: String,
+        address: String = "",
+    ) {
         if (phone.isBlank()) { say("Mobile number is required"); return }
         if (name.isBlank()) { say("Name is required"); return }
         if (password.length < 8) { say("Password must be at least 8 characters"); return }
         if (password != confirmation) { say("Passwords do not match"); return }
         viewModelScope.launch {
             try {
-                saveAuth(api.register(mapOf("phone" to phone, "name" to name, "role" to role, "password" to password)))
+                val body = mutableMapOf(
+                    "phone" to phone,
+                    "name" to name,
+                    "role" to role,
+                    "password" to password,
+                )
+                if (address.isNotBlank()) body["address"] = address.trim()
+                saveAuth(api.register(body))
                 say("Account created. Welcome to TechMatch!")
             } catch (e: Exception) {
                 say(e.message ?: "Could not create account")
@@ -237,13 +273,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    suspend fun refresh() {
+    suspend fun refresh(silent: Boolean = false) {
         if (prefs.token.isBlank()) return
         if (!_state.value.online) {
             _state.update { it.copy(loading = false, pendingCount = repo.pendingCount()) }
             return
         }
-        _state.update { it.copy(loading = true) }
+        if (!silent) _state.update { it.copy(loading = true) }
         try {
             val me = api.me()
             cacheProfile(me)
@@ -383,6 +419,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 refresh()
             } catch (e: Exception) {
                 say(e.message ?: "Could not save profile")
+            }
+        }
+    }
+
+    fun saveAccountDetails(name: String, phone: String, address: String) {
+        val body = mutableMapOf<String, Any?>("name" to name.trim(), "address" to address.trim())
+        if (phone.isNotBlank()) body["phone"] = phone.trim()
+        viewModelScope.launch {
+            try {
+                api.updateMyProfile(body)
+                say("Account details saved.")
+                refresh()
+            } catch (e: Exception) {
+                say(e.message ?: "Could not save account details")
             }
         }
     }
@@ -691,6 +741,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun openChat(requestId: String, withId: String) {
         _state.update { it.copy(chatRequestId = requestId, chatWithId = withId) }
         viewModelScope.launch { loadMessages() }
+    }
+
+    fun closeChat() {
+        _state.update { it.copy(chatRequestId = "", chatWithId = "", messages = emptyList()) }
+        refreshInBackground()
     }
 
     private suspend fun loadMessages() {

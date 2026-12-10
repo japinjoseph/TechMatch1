@@ -228,6 +228,7 @@ data class AcceptResult(
 data class NotificationRow(
     val id: String = "",
     val user_id: String = "",
+    val request_id: String = "",
     val title: String = "",
     val body: String = "",
     val type: String = "",
